@@ -14,6 +14,7 @@ Prototipo original de carreras ilegales y tuning, nocturno, ambientado en una av
 | Tecla | Acción |
 |---|---|
 | ← / → (o A / D) en el título | Elegir auto |
+| T (en el título) | Cambiar pista: Autopista General Paz ⇄ Av. 9 de Julio |
 | W / S | Acelerar / frenar |
 | A / D | Doblar |
 | SHIFT | Nitro |
