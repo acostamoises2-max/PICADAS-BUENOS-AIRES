@@ -13,6 +13,7 @@ Prototipo original de carreras ilegales y tuning, nocturno, ambientado en una av
 ## Controles
 | Tecla | Acción |
 |---|---|
+| ← / → (o A / D) en el título | Elegir auto |
 | W / S | Acelerar / frenar |
 | A / D | Doblar |
 | SHIFT | Nitro |
@@ -21,3 +22,13 @@ Prototipo original de carreras ilegales y tuning, nocturno, ambientado en una av
 | F2 | Captura PNG con HUD |
 | M | Minimapa (zoom / circuito completo) |
 | V | Sonido on/off |
+
+## Autos (6, modelados proceduralmente, sin marcas ni logos reales)
+- **EL FAI** – sedán grande de los 80, negro con fileteado porteño y underglow violeta
+- **EL TORNADO** – cupé naranja con rayas blancas
+- **EL CIENTO VEINTIOCHO** – compacto verde con banderita
+- **EL GOL** – hatchback celeste con alerón
+- **EL TAXI** – negro y amarillo, con luz de techo
+- **TAUNUS DE MOE** – cupé azul widebody con pasarruedas, 4 faros y llantas bajas
+
+Los 3 rivales usan los 3 modelos siguientes al que elijas.
