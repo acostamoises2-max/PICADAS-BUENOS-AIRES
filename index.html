@@ -124,6 +124,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 window.__picadasBoot = true;
@@ -168,12 +169,72 @@ composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.55, 0.6, 0.95);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
+const grade = new ShaderPass({
+  uniforms:{tDiffuse:{value:null},uTime:{value:0}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec2 vUv;uniform sampler2D tDiffuse;uniform float uTime;
+    float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+uTime)*43758.5453);}
+    void main(){
+      vec2 c=vUv-.5; float r2=dot(c,c);
+      vec2 off=c*r2*.014;
+      vec3 col=vec3(texture2D(tDiffuse,vUv+off).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-off).b);
+      float l=dot(col,vec3(.299,.587,.114));
+      col=mix(vec3(l),col,1.14);
+      col=mix(col*vec3(.95,.99,1.07),col*vec3(1.06,1.0,.92),smoothstep(.12,.7,l));
+      col=(col-.5)*1.07+.5;
+      col*=1.-smoothstep(.2,.9,r2*2.3)*.6;
+      col+=(hash(vUv*vec2(1920.,1080.))-.5)*.04;
+      gl_FragColor=vec4(max(col,0.),1.);}`
+});
+composer.addPass(grade);
+
+/* ---- reflejos planares en superficies mojadas (render espejado a media resolucion) ---- */
+const reflRT = new THREE.WebGLRenderTarget(Math.max(2,Math.floor(innerWidth*PR*.5)),Math.max(2,Math.floor(innerHeight*PR*.5)),{type:THREE.HalfFloatType});
+const reflU = {uReflTex:{value:reflRT.texture},uTexMat:{value:new THREE.Matrix4()}};
+const reflCam = new THREE.PerspectiveCamera();
+const reflHide = [];      // objetos que no deben verse en el reflejo (decals falsos, lluvia, la propia calzada)
+function addReflection(mat,strength){
+  mat.customProgramCacheKey=()=>'refl';
+  mat.onBeforeCompile=sh=>{
+    sh.uniforms.uReflTex=reflU.uReflTex; sh.uniforms.uTexMat=reflU.uTexMat; sh.uniforms.uRStr={value:strength};
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWPos;').replace('#include <project_vertex>','#include <project_vertex>\nvWPos=(modelMatrix*vec4(transformed,1.0)).xyz;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWPos;uniform sampler2D uReflTex;uniform mat4 uTexMat;uniform float uRStr;')
+    .replace('#include <opaque_fragment>',`
+      { vec3 Vw=normalize(cameraPosition-vWPos);
+        float fres=.04+.96*pow(1.-clamp(Vw.y,0.,1.),4.);
+        vec4 rc=uTexMat*vec4(vWPos,1.);
+        if(rc.w>0.){
+          vec2 ruv=rc.xy/rc.w;
+          vec2 jit=vec2(sin(vWPos.x*3.1+vWPos.z*2.3),cos(vWPos.z*3.7-vWPos.x*1.9))*.0018*(.3+roughnessFactor);
+          float br=.0015+roughnessFactor*roughnessFactor*.035;
+          vec3 acc=texture2D(uReflTex,clamp(ruv+jit,.002,.998)).rgb;
+          for(int i=0;i<6;i++){float a=float(i)*1.0472;vec2 o=vec2(cos(a),sin(a))*br*(.55+.45*fract(float(i)*.618));acc+=texture2D(uReflTex,clamp(ruv+jit+o,.002,.998)).rgb;}
+          acc/=7.;
+          float wet=1.-smoothstep(.05,.55,roughnessFactor);
+          outgoingLight+=acc*fres*uRStr*(.1+.9*wet);
+        } }
+      #include <opaque_fragment>`);
+  };
+}
+const _cp=new THREE.Vector3(),_fw=new THREE.Vector3(),_up=new THREE.Vector3();
+function renderReflection(){
+  camera.getWorldPosition(_cp); camera.getWorldDirection(_fw); _up.set(0,1,0).applyQuaternion(camera.quaternion);
+  reflCam.position.set(_cp.x,-_cp.y,_cp.z); reflCam.up.set(_up.x,-_up.y,_up.z);
+  reflCam.lookAt(_cp.x+_fw.x,-(_cp.y+_fw.y),_cp.z+_fw.z);
+  reflCam.projectionMatrix.copy(camera.projectionMatrix); reflCam.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
+  reflCam.updateMatrixWorld();
+  reflU.uTexMat.value.set(.5,0,0,.5, 0,.5,0,.5, 0,0,.5,.5, 0,0,0,1).multiply(reflCam.projectionMatrix).multiply(reflCam.matrixWorldInverse);
+  for(const o of reflHide)o.visible=false;
+  renderer.setRenderTarget(reflRT); renderer.render(scene,reflCam); renderer.setRenderTarget(null);
+  for(const o of reflHide)o.visible=true;
+}
 
 function applyResize(){
   renderer.setPixelRatio(PR);
   renderer.setSize(innerWidth, innerHeight);
   composer.setPixelRatio(PR);
   composer.setSize(innerWidth, innerHeight);
+  reflRT.setSize(Math.max(2,Math.floor(innerWidth*PR*.5)),Math.max(2,Math.floor(innerHeight*PR*.5)));
   camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
 }
 addEventListener('resize', applyResize);
@@ -366,6 +427,7 @@ const sidewalkTex=(()=>{const c=mkCanvas(256,256),g=c.getContext('2d');g.fillSty
   g.strokeStyle='rgba(10,10,14,.9)';g.lineWidth=3;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,256);g.stroke();g.beginPath();g.moveTo(0,i*64);g.lineTo(256,i*64);g.stroke();}
   return mkTex(c,{repeat:true,aniso:MAXA});})();
 const walkMat=new THREE.MeshStandardMaterial({map:sidewalkTex,roughness:.5,metalness:0,envMap:envTex,envMapIntensity:.7});
+addReflection(roadMat,1.35); addReflection(walkMat,.45);
 const medTex=(()=>{const c=mkCanvas(256,256),g=c.getContext('2d');g.fillStyle='#14281c';g.fillRect(0,0,256,256);
   for(let i=0;i<5000;i++){const v=rnd();g.fillStyle=`rgba(${20+v*30|0},${50+v*50|0},${28+v*20|0},.5)`;g.fillRect(rnd()*256,rnd()*256,2,3);} return mkTex(c,{repeat:true});})();
 const medMat=new THREE.MeshStandardMaterial({map:medTex,roughness:.9});
@@ -404,12 +466,11 @@ function ribbon(d0,y0,d1,y1,vScale,flipU){
 }
 const vT=len=>L/Math.max(1,Math.round(L/len));
 const roadV=vT(24);
-scene.add(new THREE.Mesh(ribbon(D_MED,0,D_ROAD,0,roadV,false),roadMat));              // calzada de carrera
-scene.add(new THREE.Mesh(ribbon(-D_ROAD,0,-D_MED,0,roadV,true),roadMat));              // calzada contraria
+{const r1=new THREE.Mesh(ribbon(D_MED,0,D_ROAD,0,roadV,false),roadMat),r2=new THREE.Mesh(ribbon(-D_ROAD,0,-D_MED,0,roadV,true),roadMat); scene.add(r1,r2); reflHide.push(r1,r2);}   // calzadas (la de carrera y la contraria)
 const walkV=vT(8), medV=vT(8);
 {const m1=new THREE.Mesh(ribbon(D_ROAD,.16,D_WALK,.16,walkV),walkMat);const m2=new THREE.Mesh(ribbon(-D_WALK,.16,-D_ROAD,.16,walkV),walkMat);
  // las UV de vereda: u 0..1 sobre 10m -> 2.5 tiles
- for(const m of [m1,m2]){const uv=m.geometry.attributes.uv;for(let i=0;i<uv.count;i++){uv.setX(i,uv.getX(i)*2.5);uv.setY(i,uv.getY(i)*(8/4));}scene.add(m);}
+ for(const m of [m1,m2]){const uv=m.geometry.attributes.uv;for(let i=0;i<uv.count;i++){uv.setX(i,uv.getX(i)*2.5);uv.setY(i,uv.getY(i)*(8/4));}scene.add(m);reflHide.push(m);}
  const m3=new THREE.Mesh(ribbon(-D_MED,.2,D_MED,.2,medV),medMat);{const uv=m3.geometry.attributes.uv;for(let i=0;i<uv.count;i++){uv.setX(i,uv.getX(i)*3);uv.setY(i,uv.getY(i)*2);}}scene.add(m3);}
 {const gs=[ribbon(D_ROAD,0,D_ROAD,.16,20),ribbon(-D_ROAD,0,-D_ROAD,.16,20),ribbon(D_MED,0,D_MED,.2,20),ribbon(-D_MED,0,-D_MED,.2,20)];
  const m=new THREE.Mesh(mergeGeometries(gs),curbMat);scene.add(m);}
@@ -423,7 +484,7 @@ function makeDecals(tex,items,order){
   const mesh=new THREE.InstancedMesh(geo,mat,items.length); mesh.frustumCulled=false; mesh.renderOrder=order||2;
   const c=new THREE.Color();
   items.forEach((it,i)=>{dummy.position.set(it.x,it.y??.24,it.z);dummy.rotation.set(0,it.rot||0,0);dummy.scale.set(it.sx,1,it.sz);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);c.setRGB(it.r,it.g,it.b);mesh.setColorAt(i,c);});
-  mesh.instanceMatrix.needsUpdate=true; mesh.instanceColor.needsUpdate=true; scene.add(mesh); return mesh;
+  mesh.instanceMatrix.needsUpdate=true; mesh.instanceColor.needsUpdate=true; scene.add(mesh); reflHide.push(mesh); return mesh;
 }
 
 /* ---- arboles del boulevard ---- */
@@ -712,7 +773,7 @@ const rain=(()=>{
         vA=(1.-aEnd*.85)*smoothstep(0.,2.,y);
         gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
     fragmentShader:'varying float vA;void main(){gl_FragColor=vec4(vec3(.62,.72,1.)*.85,vA*.32);}'});
-  const l=new THREE.LineSegments(g,m); l.frustumCulled=false; l.renderOrder=5; scene.add(l); return l;
+  const l=new THREE.LineSegments(g,m); l.frustumCulled=false; l.renderOrder=5; scene.add(l); reflHide.push(l); return l;
 })();
 
 /* ===================== AUTOS ===================== */
@@ -794,10 +855,10 @@ function buildCar(cfg){
   const flames=[]; for(const sx of [-1,1]){const f=new THREE.Mesh(flameG,flameM);f.position.set(sx*.5,.3,-2.62);f.visible=false;body.add(f);flames.push(f);}
   // sombra, underglow en el suelo y haz de faros (decals planos)
   const flat=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
-  const shadow=new THREE.Mesh(flat,new THREE.MeshBasicMaterial({map:T_RAD,color:0x000000,transparent:true,opacity:.65,depthWrite:false})); shadow.scale.set(2.9,1,5.8); shadow.position.y=.07; root.add(shadow);
-  const glowD=new THREE.Mesh(flat,new THREE.MeshBasicMaterial({map:T_RAD,color:glowC.clone().multiplyScalar(.9),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false})); glowD.scale.set(4.4,1,7.2); glowD.position.y=.12; glowD.renderOrder=3; root.add(glowD);
+  const shadow=new THREE.Mesh(flat,new THREE.MeshBasicMaterial({map:T_RAD,color:0x000000,transparent:true,opacity:.65,depthWrite:false})); shadow.scale.set(2.9,1,5.8); shadow.position.y=.07; root.add(shadow); reflHide.push(shadow);
+  const glowD=new THREE.Mesh(flat,new THREE.MeshBasicMaterial({map:T_RAD,color:glowC.clone().multiplyScalar(.9),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false})); glowD.scale.set(4.4,1,7.2); glowD.position.y=.12; glowD.renderOrder=3; root.add(glowD); reflHide.push(glowD);
   const beamMat=new THREE.MeshBasicMaterial({map:T_BEAM,color:new THREE.Color(1,.92,.7).multiplyScalar(.28),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide});
-  for(const sx of [-1,1]){const b=new THREE.Mesh(flat,beamMat);b.scale.set(3.8,1,20);b.position.set(sx*.62,.14,2.5+10);b.rotation.y=Math.PI;b.renderOrder=3;root.add(b);}
+  for(const sx of [-1,1]){const b=new THREE.Mesh(flat,beamMat);b.scale.set(3.8,1,20);b.position.set(sx*.62,.14,2.5+10);b.rotation.y=Math.PI;b.renderOrder=3;root.add(b);reflHide.push(b);}
   return {root,body,pivots,spins,flames,tailMat,glowD,wing};
 }
 
@@ -910,7 +971,7 @@ function trackState(c,dt){
 const SP_N=80, spGeo=new THREE.BufferGeometry(), spPos=new Float32Array(SP_N*3), spVel=new Float32Array(SP_N*3), spLife=new Float32Array(SP_N);
 spGeo.setAttribute('position',new THREE.BufferAttribute(spPos,3));
 const sparks=new THREE.Points(spGeo,new THREE.PointsMaterial({color:new THREE.Color(4,2.2,.6),size:.22,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
-sparks.frustumCulled=false; scene.add(sparks); let spI=0;
+sparks.frustumCulled=false; scene.add(sparks); reflHide.push(sparks); let spI=0;
 for(let i=0;i<SP_N;i++)spPos[i*3+1]=-50;
 function spark(x,z,power){ for(let k=0;k<4;k++){const i=spI++%SP_N;spPos[i*3]=x;spPos[i*3+1]=.5;spPos[i*3+2]=z;spVel[i*3]=rr(-4,4);spVel[i*3+1]=rr(2,6);spVel[i*3+2]=rr(-4,4);spLife[i]=rr(.25,.6);} }
 function updateSparks(dt){ for(let i=0;i<SP_N;i++){ if(spLife[i]>0){spLife[i]-=dt;spVel[i*3+1]-=18*dt;spPos[i*3]+=spVel[i*3]*dt;spPos[i*3+1]+=spVel[i*3+1]*dt;spPos[i*3+2]+=spVel[i*3+2]*dt; if(spPos[i*3+1]<0)spPos[i*3+1]=0;} else spPos[i*3+1]=-50; } spGeo.attributes.position.needsUpdate=true; }
@@ -1200,6 +1261,7 @@ function frame(now){
   rain.material.uniforms.uTime.value=time; rain.material.uniforms.uCam.value.copy(camera.position);
   if(window.__obRed)window.__obRed.visible=(Math.floor(time*1.2)%2===0);
   updateHUD(); if(frameN%2===0)drawMinimap(); updateAudio();
+  grade.uniforms.uTime.value=time%10; renderReflection();
   composer.render();
   if(wantShot){ wantShot=false;
     const keep=PR; PR=Math.max(1,Math.min(window.devicePixelRatio||1,2)); if(PR!==keep){applyResize();composer.render();}
