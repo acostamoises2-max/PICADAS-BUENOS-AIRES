@@ -133,6 +133,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 window.__picadasBoot = true;
@@ -944,9 +945,42 @@ function buildCar(S){
   const glowD=new THREE.Mesh(flat,new THREE.MeshBasicMaterial({map:T_RAD,color:glowC.clone().multiplyScalar(.9),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false})); glowD.scale.set(S.W+2.6,1,len+2.2); glowD.position.y=.12; glowD.renderOrder=3; root.add(glowD); reflHide.push(glowD);
   const beamMat=new THREE.MeshBasicMaterial({map:T_BEAM,color:new THREE.Color(1,.92,.7).multiplyScalar(.28),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide});
   for(const sx of [-1,1]){const b=new THREE.Mesh(flat,beamMat);b.scale.set(3.8,1,20);b.position.set(sx*.62,.14,S.zf+10);b.rotation.y=Math.PI;b.renderOrder=3;root.add(b);reflHide.push(b);}
-  return {root,body,pivots,spins,flames,tailMat,glowD};
+  const procParts=body.children.filter(c=>!flames.includes(c));
+  // reemplaza la carroceria procedural por un modelo GLB real (si carga); luces/sombra/nitro se conservan
+  const useGLB=(src,G)=>{
+    const m=src.clone(true); m.traverse(o=>{ if(G.drop&&G.drop.test(o.name)){o.visible=false;} });
+    const hold=new THREE.Group(); hold.add(m); hold.updateMatrixWorld(true);
+    const bb=new THREE.Box3(); m.traverse(o=>{ if(o.isMesh&&o.visible){ bb.expandByObject(o); } });
+    const sz=bb.getSize(new THREE.Vector3()), ct=bb.getCenter(new THREE.Vector3());
+    const alongX=sz.x>sz.z, L=alongX?sz.x:sz.z, k=G.len/L;
+    m.position.set(-ct.x,-bb.min.y,-ct.z); const sc=new THREE.Group(); sc.add(m); sc.scale.setScalar(k);
+    sc.rotation.y=(alongX?Math.PI/2:0)+(G.yaw||0);
+    m.traverse(o=>{ if(!o.isMesh)return; const ms=Array.isArray(o.material)?o.material:[o.material];
+      ms.forEach(mt=>{ if(!mt||!mt.isMeshStandardMaterial)return; mt.envMap=envTex; mt.envMapIntensity=mt.name&&/glass|window/i.test(mt.name)?1.8:1.1;
+        if(G.paint&&G.paint.test(mt.name)){ mt.map=null; mt.color.setHex(G.color!=null?G.color:S.body); mt.metalness=.6; mt.roughness=.28; }
+        if(mt.transparent||/glass|window/i.test(mt.name)){ mt.metalness=.9; mt.roughness=.08; }
+        mt.needsUpdate=true; }); });
+    sc.position.y=G.lift||0;
+    procParts.forEach(c=>c.visible=false); body.add(sc);
+  };
+  return {root,body,pivots,spins,flames,tailMat,glowD,useGLB};
 }
 const modelCache={}; const getModel=S=>modelCache[S.id]||(modelCache[S.id]=buildCar(S));
+/* modelos reales (CC-BY, ver CREDITOS.md). Si no cargan, queda el auto procedural */
+const GLBS={
+  fai:{url:'assets/cars/falcon.glb',len:4.9,yaw:0},
+  tornado:{url:'assets/cars/torino.glb',len:4.5,yaw:Math.PI,paint:/380w/i,color:0xe8601a},
+  '128':{url:'assets/cars/fiat128.glb',len:3.9,yaw:Math.PI,paint:/carbon/i,color:0x1f7a4a},
+  taxi:{url:'assets/cars/r12.glb',len:4.3,yaw:Math.PI,paint:/vehicle/i,color:0x2a2a2e},
+  taunus:{url:'assets/cars/taunus.glb',len:4.7,yaw:Math.PI,drop:/^Cylinder/}
+};
+function loadGLBs(){
+  const L=new GLTFLoader(); const cache={};
+  SHAPES.forEach(S=>{ const G=GLBS[S.id]; getModel(S); if(!G)return;
+    L.load(G.url,g=>{ try{ getModel(S).useGLB(g.scene,G); S.real=true; }catch(e){ console.warn('GLB',S.id,e); } },undefined,e=>console.warn('GLB no cargado',S.id));
+  });
+}
+loadGLBs();
 
 /* ---- fisica arcade ---- */
 const VMAX=62, VMAX_N=76;

@@ -1,0 +1,9 @@
+# Créditos de los modelos 3D
+
+Modelos de Sketchfab con licencia **CC BY 4.0** (se pueden usar con atribución). Se les redujo el tamaño de las texturas y se tiñeron colores para el juego.
+
+- **Ford Falcon GT 1973** — por Tom Zimmermann — https://sketchfab.com/3d-models/ford-falcon-gt-1973-13d628c752db4ae0acb755e3ba927aa0 — CC Attribution (archivo `assets/cars/falcon.glb`)
+- **Ford Taunus** — por ARDmation — https://sketchfab.com/3d-models/ford-taunus-2b5e8292f9ae4d05884eeeed970ba01a — CC Attribution (archivo `assets/cars/taunus.glb`)
+- **Fiat 128 Super Europa** — por ari1,8 — https://sketchfab.com/3d-models/fiat-128-super-europa-cea87e69e09c45c7ba8e66cb1d95ec75 — CC Attribution (archivo `assets/cars/fiat128.glb`)
+- **IKA Torino 380w** — por CristianCoronel — https://sketchfab.com/3d-models/ika-torino-380w-74a52f3c04f044378b383ff3073803fd — CC Attribution (archivo `assets/cars/torino.glb`)
+- **VEHICLE - RENAULT 12** — por Thcyrax — https://sketchfab.com/3d-models/vehicle-renault-12-2805526e30f2478984ad6409b9391181 — CC Attribution (archivo `assets/cars/r12.glb`)

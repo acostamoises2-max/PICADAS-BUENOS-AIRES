@@ -4,12 +4,13 @@ Leyenda: ✅ hecho · 🔜 próximo · ⬜ pendiente
 
 ## Publicación
 - ✅ Repo en GitHub (`main`)
-- 🔜 Activar GitHub Pages (Settings → Pages → Deploy from a branch → `main` / `/ (root)`) → https://acostamoises2-max.github.io/PICADAS-BUENOS-AIRES/
+- 🔜 (lo hace el dueño del repo, la API no me deja) Activar GitHub Pages (Settings → Pages → Deploy from a branch → `main` / `/ (root)`) → https://acostamoises2-max.github.io/PICADAS-BUENOS-AIRES/
 - ⬜ README con captura/GIF y link para jugar
 
 ## Autos reales (GLB)
 - ✅ 6 autos procedurales (placeholder): Fai, Tornado, 128, Gol, Taxi, Taunus de Moe
-- 🔜 Reemplazar por modelos GLB reales con licencia CC-BY (se guardan en `assets/cars/` + `CREDITOS.md` con autor y link)
+- ✅ (primera pasada) Modelos GLB reales cargados desde `assets/cars/`; Gol queda procedural. Falta: ruedas que giren/doblen (los GLB traen las ruedas fusionadas), pintura/calcomanías, luces de freno, verificar orientación en carrera
+- 🔜 (hecho en parte) Reemplazar por modelos GLB reales con licencia CC-BY (se guardan en `assets/cars/` + `CREDITOS.md` con autor y link)
   - Falcon → "Ford Falcon GT 1973" (CC-BY)
   - Taunus → "Ford Taunus" (CC-BY) para el Taunus de Moe (azul, flares, 4 faros, llantas negras con labio rojo)
   - Fiat 128 → "Fiat 128 Super Europa" (CC-BY)

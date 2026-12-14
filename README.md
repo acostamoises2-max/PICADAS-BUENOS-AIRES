@@ -32,3 +32,6 @@ Prototipo original de carreras ilegales y tuning, nocturno, ambientado en una av
 - **TAUNUS DE MOE** – cupé azul widebody con pasarruedas, 4 faros y llantas bajas
 
 Los 3 rivales usan los 3 modelos siguientes al que elijas.
+
+## Modelos 3D
+Los autos reales (Falcon, Torino, Fiat 128, Renault 12, Taunus) son modelos CC-BY de Sketchfab; ver [CREDITOS.md](CREDITOS.md). Necesitan servirse por http (GitHub Pages o `python3 -m http.server`); abriendo `index.html` con doble clic se usan los autos procedurales.
