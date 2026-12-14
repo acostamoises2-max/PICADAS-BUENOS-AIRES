@@ -9,7 +9,7 @@ Leyenda: ✅ hecho · 🔜 próximo · ⬜ pendiente
 
 ## Autos reales (GLB)
 - ✅ 6 autos procedurales (placeholder): Fai, Tornado, 128, Gol, Taxi, Taunus de Moe
-- ✅ (primera pasada) Modelos GLB reales cargados desde `assets/cars/`; Gol queda procedural. Falta: ruedas que giren/doblen (los GLB traen las ruedas fusionadas), pintura/calcomanías, luces de freno, verificar orientación en carrera
+- ✅ (primera pasada) Modelos GLB reales cargados desde `assets/cars/`; Gol queda procedural. ✅ ruedas separadas que giran y doblan (Falcon, Torino, Renault 12, Taunus) y Falcon repintado violeta. Falta: ruedas del Fiat 128 (modelo con la malla rota), calcomanías, techo amarillo del taxi, luces de freno, Taunus cupé ancho
 - 🔜 (hecho en parte) Reemplazar por modelos GLB reales con licencia CC-BY (se guardan en `assets/cars/` + `CREDITOS.md` con autor y link)
   - Falcon → "Ford Falcon GT 1973" (CC-BY)
   - Taunus → "Ford Taunus" (CC-BY) para el Taunus de Moe (azul, flares, 4 faros, llantas negras con labio rojo)
