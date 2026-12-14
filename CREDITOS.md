@@ -11,3 +11,4 @@ Modelos de Sketchfab con licencia **CC BY 4.0** (se pueden usar con atribución)
 ## Datos y texturas
 - **Trazado de la Autopista Panamericana (Acceso Norte) y huellas de edificios**: © contribuyentes de OpenStreetMap, licencia ODbL (https://www.openstreetmap.org/copyright). Archivo `assets/panamericana.json`.
 - **HDRI "Modern Buildings Night"** y **textura/normal de asfalto "Clean Asphalt"**: Poly Haven (https://polyhaven.com), licencia CC0.
+- **Texturas de fachadas** (Grey Plaster 02, Red Plaster Weathered, Brick Wall 005, Plastered Wall 02): Poly Haven, CC0.
