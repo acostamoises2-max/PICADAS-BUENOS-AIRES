@@ -7,3 +7,7 @@ Modelos de Sketchfab con licencia **CC BY 4.0** (se pueden usar con atribución)
 - **Fiat 128 Super Europa** — por ari1,8 — https://sketchfab.com/3d-models/fiat-128-super-europa-cea87e69e09c45c7ba8e66cb1d95ec75 — CC Attribution (archivo `assets/cars/fiat128.glb`)
 - **IKA Torino 380w** — por CristianCoronel — https://sketchfab.com/3d-models/ika-torino-380w-74a52f3c04f044378b383ff3073803fd — CC Attribution (archivo `assets/cars/torino.glb`)
 - **VEHICLE - RENAULT 12** — por Thcyrax — https://sketchfab.com/3d-models/vehicle-renault-12-2805526e30f2478984ad6409b9391181 — CC Attribution (archivo `assets/cars/r12.glb`)
+
+## Datos y texturas
+- **Trazado de la Autopista Panamericana (Acceso Norte) y huellas de edificios**: © contribuyentes de OpenStreetMap, licencia ODbL (https://www.openstreetmap.org/copyright). Archivo `assets/panamericana.json`.
+- **HDRI "Modern Buildings Night"** y **textura/normal de asfalto "Clean Asphalt"**: Poly Haven (https://polyhaven.com), licencia CC0.

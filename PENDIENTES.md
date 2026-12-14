@@ -32,6 +32,16 @@ Leyenda: ✅ hecho · 🔜 próximo · ⬜ pendiente
 - ⬜ Tráfico más denso en ambos sentidos
 - ⬜ Minimapa con el trazado real
 
+## Realismo visual (v3)
+- ✅ Pista Autopista Panamericana (Acceso Norte) con trazado y edificios reales de OpenStreetMap (por defecto); General Paz y 9 de Julio con T
+- ✅ HDRI nocturno real para reflejos, normal map de asfalto real, edificios PBR con parapetos/azoteas, filtro anti-NaN del bloom
+- ⬜ Extender el tramo real (Panamericana completa hasta Tigre / Pilar), colectoras y calles transversales reales
+- ⬜ Fachadas con texturas fotográficas (CC0) + normal maps, balcones, aire acondicionado
+- ⬜ Vegetación real (árboles GLB), carteles publicitarios reales de ruta, peajes
+- ⬜ Sombras dinámicas + GTAO, volumétricos de faroles, gotas en lente
+- ⬜ Tráfico en la misma dirección en la Panamericana (hoy no hay tráfico en esta pista)
+- ⬜ Cargar más datos: Street View NO se puede usar (términos de Google); alternativa: Mapillary (CC-BY-SA, requiere token) como referencia
+
 ## Jugabilidad
 - ⬜ Física: peso, tracción, caja de cambios, sonido de motor por auto
 - ⬜ IA con nombres locales ("El Gordo", "La Negra", "Cacho")
