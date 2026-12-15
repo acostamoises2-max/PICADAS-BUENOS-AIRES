@@ -46,7 +46,7 @@ Leyenda: ✅ hecho · 🔜 próximo · ⬜ pendiente
 - ⬜ Edificios reales (huellas OSM) en toda la ruta, hoy son procedurales con densidad creciente hacia la ciudad
 - ⬜ Carteles publicitarios reales de ruta, peajes
 - ⬜ Sombras dinámicas + GTAO, volumétricos de faroles, gotas en lente
-- ✅ Tráfico en colectoras (ambos sentidos, decorativo) · ⬜ falta tráfico en el mismo sentido sobre la calzada principal
+- ✅ Tráfico en colectoras (ambos sentidos, decorativo) · ✅ tráfico en tu mismo sentido en la calzada (22 autos, con choque real; la IA los esquiva)
 - ⬜ Cargar más datos: Street View NO se puede usar (términos de Google); alternativa: Mapillary (CC-BY-SA, requiere token) como referencia
 
 ## Jugabilidad

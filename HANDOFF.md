@@ -49,6 +49,13 @@ Otros parámetros: `?hora=0-4&lluvia=0-3` (DÍA, TARDE, NOCHE, MEDIANOCHE, AMANE
 
 Regla para el yaw: el modelo se orienta con `rotation.y = (alongX?π/2:0)+yaw`; verificar siempre con `tools/back.js K` (captura del auto K visto desde atrás en la largada). Los errores de "auto al revés" históricos eran yaw invertido.
 
+## Tráfico (`TRAF`, solo pista `ruta`)
+- 30 autos opuestos (contramano, decorativos), 36 en colectoras (decorativos) y **22 en tu mismo sentido sobre la calzada principal (`same:true`), con colisión real**.
+- Mismo sentido: 3 carriles `SAME_LANES=[6.5,12,17.5]` a velocidad fija por carril `SAME_V=[30,26,22]` m/s (sin velocidad variable para que no se pisen entre sí), separación mínima 48 m al reaparecer (`placeSame`), reciclados 700–1300 m por delante del jugador, ocultos pasada la meta.
+- `collideTraffic()` (en `simulate`): círculos como `collideCars`, el tráfico es cinemático (empuja al auto, rebote 1,25, `hit` + sacudida de cámara).
+- IA (`aiControl`): planificador de carril; mira `70+1.7·v` m, elige el carril libre más lejano (sin cruzar carriles ocupados cerca) y limita la velocidad (`tCap`) detrás de un auto. Con tráfico, la carrera simulada pasó de ~555 s a ~700 s y las IA terminan juntas (rubber band con el jugador).
+- Para probar: `tools/sim3.js` (carrera completa con conteo de contactos) y `tools/same.js` (vista + choque). `simulate()` no mueve el tráfico: hay que llamar `P.trafRef.s=P.player.s; P.updateTraffic(dt)` en cada paso.
+
 ## Datos de ruta
 `tools/crawl.py` + `tools/walk2.py` bajan vías `motorway` de la API de mapas OSM por tiles de 0,02° (Overpass/Nominatim no accesibles desde el sandbox) y recorren la ruta hacia adelante/atrás; el eje es la calzada de entrada desplazada 12 m a la izquierda. Salida: `assets/ruta.json` = `{pts (8 m), pad, L, zones, attrib}`. Zonas aproximadas por longitud (no por límites reales).
 
@@ -61,7 +68,7 @@ Los scripts de `tools/` usan rutas absolutas del scratchpad de la sesión origin
 Ver `CREDITOS.md` (modelos CC-BY, HDRI/texturas Poly Haven CC0, datos © colaboradores de OpenStreetMap, ODbL). Sin marcas ni logos reales.
 
 ## Límites conocidos / backlog
-- Edificios procedurales (no huellas OSM); sin rampas/empalmes reales (Pacheco, Ramal Tigre, Gral. Paz); tráfico en colectoras solo decorativo (sin colisión, 36 autos, `TRAF` con `dir`), sin tráfico en el mismo sentido sobre la calzada principal.
+- Edificios procedurales (no huellas OSM); sin rampas/empalmes reales (Pacheco, Ramal Tigre, Gral. Paz); tráfico de colectoras decorativo (sin colisión).
 - Fiat 128: sin separar vidrios/neumáticos del chasis (todo verde); taxi sin techo amarillo ni calcos.
 - Longitud 32,4 km vs 31,7 km de Google (el eje sale de OSM, no de Google).
 - Artefacto publicado (`aa903653-3b43-4100-9e97-aa8127fa4e27`) está desactualizado y no carga GLB/ruta; la versión buena es la de GitHub Pages.
