@@ -38,6 +38,8 @@ Leyenda: ✅ hecho · 🔜 próximo · ⬜ pendiente
 - ⬜ Extender el tramo real (Panamericana completa hasta Tigre / Pilar), colectoras y calles transversales reales
 - ✅ Fachadas con texturas fotográficas CC0 (revoque, ladrillo) + normal maps, ventanas con marco/antepecho/cortinas y vidrio reflectante, balcones, aires acondicionados y retiros superiores
 - ✅ Planta baja con locales/persianas/toldos, cableado aéreo, árboles GLB reales, sombras dinámicas de los faros (`?sh=0` las apaga)
+- ✅ **Primera carrera: Del Viso → Parque Sarmiento** (32,3 km, trazado real de OpenStreetMap: Ramal Pilar RN8 + Acceso Norte RN9), punto a punto, escenario en tramos de 500 m, tráfico contrario, barrios aproximados (Del Viso, Tortuguitas, Pacheco, Boulogne, Martínez, Olivos, Saavedra)
+- ⬜ Edificios reales (huellas OSM) en toda la ruta, hoy son procedurales con densidad creciente hacia la ciudad
 - ⬜ Carteles publicitarios reales de ruta, peajes
 - ⬜ Sombras dinámicas + GTAO, volumétricos de faroles, gotas en lente
 - ⬜ Tráfico en la misma dirección en la Panamericana (hoy no hay tráfico en esta pista)

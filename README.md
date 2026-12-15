@@ -36,3 +36,8 @@ Los 3 rivales usan los 3 modelos siguientes al que elijas.
 
 ## Modelos 3D
 Los autos reales (Falcon, Torino, Fiat 128, Renault 12, Taunus) son modelos CC-BY de Sketchfab; ver [CREDITOS.md](CREDITOS.md). Necesitan servirse por http (GitHub Pages o `python3 -m http.server`); abriendo `index.html` con doble clic se usan los autos procedurales.
+
+
+## Pistas
+- **Por defecto: Ruta Del Viso → Parque Sarmiento** (32,3 km punto a punto, ~9–10 min). Tecla **T** en el título cambia: Panamericana corta (2 vueltas), General Paz, circuito 9 de Julio.
+- Parámetro `?pista=ruta|pana|paz|9dj`; `?sh=0` apaga sombras; `?pr=0.8` fija resolución.
