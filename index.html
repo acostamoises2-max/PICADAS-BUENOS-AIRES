@@ -1217,6 +1217,9 @@ function buildCar(S){
     }
     sc.position.y=G.lift||0;
     procParts.forEach(c=>c.visible=false); body.add(sc);
+    // luces traseras / de freno sobre el modelo real (comparten tailMat con el procedural)
+    { const wdt=(alongX?sz.z:sz.x)*k, hgt=sz.y*k, tl=G.tl||{x:.34,y:.46};
+      for(const sx of [-1,1]){ const l=new THREE.Mesh(new THREE.BoxGeometry(wdt*.25,hgt*.1,.05),tailMat); l.position.set(sx*wdt*tl.x,hgt*tl.y,-G.len/2-.005); body.add(l); } }
     // el GLB viene sin ruedas (carroceria sola): reusa las ruedas procedurales en los pasarruedas
     if(G.wheels&&wl.length!==4){ const W=G.wheels;
       spins.forEach((sp,i)=>{ const pv=sp.parent; if(!pv)return; pv.visible=true; sp.visible=true; pv.scale.setScalar(W.s);
@@ -1229,9 +1232,9 @@ const modelCache={}; const getModel=S=>modelCache[S.id]||(modelCache[S.id]=build
 const GLBS={
   fai:{url:'assets/cars/falcon.glb',len:4.9,yaw:0,tint:0x5a2bd6,tintRe:/exterior/i},
   tornado:{url:'assets/cars/torino.glb',len:4.5,yaw:Math.PI,paint:/380w/i,color:0xe8601a},
-  '128':{url:'assets/cars/fiat128.glb',len:3.9,yaw:0,paint:/carbon/i,color:0x1f7a4a,wheels:{zf:1.28,zr:-1.12,x:.76,y:.28,s:.8}},
-  taxi:{url:'assets/cars/r12.glb',len:4.3,yaw:0,paint:/vehicle/i,color:0x2a2a2e},
-  taunus:{url:'assets/cars/taunus.glb',len:4.7,yaw:0,paint:/PAINT/i,color:0x1d36e8}
+  '128':{url:'assets/cars/fiat128.glb',len:3.9,yaw:0,paint:/carbon/i,color:0x1f7a4a,tl:{x:.29,y:.5},wheels:{zf:1.28,zr:-1.12,x:.76,y:.28,s:.8}},
+  taxi:{url:'assets/cars/r12.glb',len:4.3,yaw:0,tl:{x:.26,y:.52},paint:/vehicle/i,color:0x2a2a2e},
+  taunus:{url:'assets/cars/taunus.glb',len:4.7,yaw:0,tl:{x:.27,y:.54},paint:/PAINT/i,color:0x1d36e8}
 };
 function loadGLBs(){
   const L=new GLTFLoader(); const cache={};

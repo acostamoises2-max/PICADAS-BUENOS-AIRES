@@ -58,3 +58,8 @@ Leyenda: ✅ hecho · 🔜 próximo · ⬜ pendiente
 ## Visual
 - ⬜ Sombras reales, GTAO, reflejos de cielo (HDRI), gotas en lente, niebla volumétrica
 - ✅ Reflejos planares en asfalto mojado, bloom, grade cinematográfico
+
+## Hecho en la última ronda
+- ✅ Cámara orbital con mouse y vista trasera (B / clic derecho)
+- ✅ Fiat 128: orientación y ruedas
+- ✅ Luces traseras / de freno también en los autos con modelo GLB (Falcon, Torino, 128, R12, Taunus)

@@ -65,7 +65,7 @@ Ver `CREDITOS.md` (modelos CC-BY, HDRI/texturas Poly Haven CC0, datos © colabor
 - Fiat 128: sin separar vidrios/neumáticos del chasis (todo verde); Taunus no es el coupé ancho; taxi sin techo amarillo ni calcos.
 - Longitud 32,4 km vs 31,7 km de Google (el eje sale de OSM, no de Google).
 - Artefacto publicado (`aa903653-3b43-4100-9e97-aa8127fa4e27`) está desactualizado y no carga GLB/ruta; la versión buena es la de GitHub Pages.
-- Pendiente: luces de freno, apodos de rivales, física/caja/sonido de motor por auto, contrarreloj, gamepad/táctil, GIF en README. Más en `PENDIENTES.md`.
+- Pendiente: física/caja/sonido de motor por auto, contrarreloj, gamepad/táctil, GIF en README. Más en `PENDIENTES.md`.
 
 ## Convenciones
 Commits con trailer `Co-Authored-By` y `Claude-Session`; no crear PR salvo pedido; no incluir datos personales ni identificadores de modelo en commits/archivos.
