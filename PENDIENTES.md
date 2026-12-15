@@ -65,3 +65,5 @@ Leyenda: ✅ hecho · 🔜 próximo · ⬜ pendiente
 - ✅ Luces traseras / de freno también en los autos con modelo GLB (Falcon, Torino, 128, R12, Taunus)
 - ✅ Tráfico en las colectoras de la ruta (36 autos, algunos taxis amarillos)
 - ✅ Taunus de Moe: ahora es un Ford Taunus TC coupé (guardabarros anchos, faros de rally, alerón), azul, con ruedas negras procedurales
+- ✅ Estilo gráfico ilustrado (atardecer rosa/naranja, tinta, sombras violetas) + preset ATARDECER; se apaga desde C o con ?estilo=0
+- ⬜ Estilo: autos con sombreado toon propio, palmeras/vegetación estilizada, personajes/peatones, afinar contornos (ruido en edificios lejanos)
