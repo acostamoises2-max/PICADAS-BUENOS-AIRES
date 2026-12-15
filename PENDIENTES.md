@@ -64,3 +64,4 @@ Leyenda: ✅ hecho · 🔜 próximo · ⬜ pendiente
 - ✅ Fiat 128: orientación y ruedas
 - ✅ Luces traseras / de freno también en los autos con modelo GLB (Falcon, Torino, 128, R12, Taunus)
 - ✅ Tráfico en las colectoras de la ruta (36 autos, algunos taxis amarillos)
+- ✅ Taunus de Moe: ahora es un Ford Taunus TC coupé (guardabarros anchos, faros de rally, alerón), azul, con ruedas negras procedurales

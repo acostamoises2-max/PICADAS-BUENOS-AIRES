@@ -44,7 +44,7 @@ Otros parámetros: `?hora=0-4&lluvia=0-3` (DÍA, TARDE, NOCHE, MEDIANOCHE, AMANE
 | tornado | torino.glb | π | pintura naranja |
 | 128 | fiat128.glb | **0** | **solo carrocería, un único material, sin ruedas** → ruedas procedurales (`wheels`). Todo el modelo se pinta verde (vidrios incluidos) |
 | taxi | r12.glb | 0 | |
-| taunus | taunus.glb | 0 | es un sedán, no el coupé ancho de "Moe" |
+| taunus | taunus_tc.glb | 0 | Ford Taunus TC coupé (CC-BY, ver CREDITOS). Modelo de configurador recortado con gltf-transform (se quitaron ruedas y variantes duplicadas; **sin dedup**: los materiales son todos gris y el color se asigna por nombre en `GLBS.taunus.mats`/`paint`). Ruedas procedurales + `lift:.18` |
 | gol | — | — | procedural |
 
 Regla para el yaw: el modelo se orienta con `rotation.y = (alongX?π/2:0)+yaw`; verificar siempre con `tools/back.js K` (captura del auto K visto desde atrás en la largada). Los errores de "auto al revés" históricos eran yaw invertido.
@@ -62,7 +62,7 @@ Ver `CREDITOS.md` (modelos CC-BY, HDRI/texturas Poly Haven CC0, datos © colabor
 
 ## Límites conocidos / backlog
 - Edificios procedurales (no huellas OSM); sin rampas/empalmes reales (Pacheco, Ramal Tigre, Gral. Paz); tráfico en colectoras solo decorativo (sin colisión, 36 autos, `TRAF` con `dir`), sin tráfico en el mismo sentido sobre la calzada principal.
-- Fiat 128: sin separar vidrios/neumáticos del chasis (todo verde); Taunus no es el coupé ancho; taxi sin techo amarillo ni calcos.
+- Fiat 128: sin separar vidrios/neumáticos del chasis (todo verde); taxi sin techo amarillo ni calcos.
 - Longitud 32,4 km vs 31,7 km de Google (el eje sale de OSM, no de Google).
 - Artefacto publicado (`aa903653-3b43-4100-9e97-aa8127fa4e27`) está desactualizado y no carga GLB/ruta; la versión buena es la de GitHub Pages.
 - Pendiente: física/caja/sonido de motor por auto, contrarreloj, gamepad/táctil, GIF en README. Más en `PENDIENTES.md`.

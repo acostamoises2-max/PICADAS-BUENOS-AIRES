@@ -1210,6 +1210,8 @@ function buildCar(S){
         if(G.tint&&G.tintRe.test(mt.name)){ const tc=new THREE.Color(G.tint); mt.onBeforeCompile=sh=>{ sh.uniforms.uPaint={value:tc};
             sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform vec3 uPaint;\nvoid main() {').replace('#include <map_fragment>','#include <map_fragment>\n{ vec3 c0=diffuseColor.rgb; float mx=max(c0.r,max(c0.g,c0.b)), mn=min(c0.r,min(c0.g,c0.b)); float st=(mx-mn)/max(mx,1e-4); float k=smoothstep(.3,.55,st)*smoothstep(.1,.25,mx); float l=dot(c0,vec3(.3,.59,.11)); diffuseColor.rgb=mix(c0,uPaint*clamp(l/.35,.35,1.7),k); }'); };
           mt.customProgramCacheKey=()=>'tint'+G.tint; mt.metalness=.55; mt.roughness=.3; }
+        if(G.mats) for(const [re,pr] of G.mats){ if(re.test(mt.name)){ mt.color.setHex(pr.color); if(pr.metalness!=null)mt.metalness=pr.metalness; if(pr.roughness!=null)mt.roughness=pr.roughness; if(pr.emissive!=null){mt.emissive.setHex(pr.emissive);mt.emissiveIntensity=pr.ei||1;} } }
+        if(G.chrome&&G.chrome.test(mt.name)){ mt.metalness=1; mt.roughness=.15; mt.envMapIntensity=1.5; }
         if(G.paint&&G.paint.test(mt.name)){ mt.map=null; mt.color.setHex(G.color!=null?G.color:S.body); mt.metalness=.6; mt.roughness=.28; }
         if(mt.transparent||/glass|window/i.test(mt.name)){ mt.metalness=.9; mt.roughness=.08; }
         mt.needsUpdate=true; }); });
@@ -1224,7 +1226,7 @@ function buildCar(S){
     procParts.forEach(c=>c.visible=false); body.add(sc);
     // luces traseras / de freno sobre el modelo real (comparten tailMat con el procedural)
     { const wdt=(alongX?sz.z:sz.x)*k, hgt=sz.y*k, tl=G.tl||{x:.34,y:.46};
-      for(const sx of [-1,1]){ const l=new THREE.Mesh(new THREE.BoxGeometry(wdt*.25,hgt*.1,.05),tailMat); l.position.set(sx*wdt*tl.x,hgt*tl.y,-G.len/2-.005); body.add(l); } }
+      for(const sx of [-1,1]){ const l=new THREE.Mesh(new THREE.BoxGeometry(wdt*.25,hgt*.1,.05),tailMat); l.position.set(sx*wdt*tl.x,hgt*tl.y+(G.lift||0),-G.len/2-.005); body.add(l); } }
     // el GLB viene sin ruedas (carroceria sola): reusa las ruedas procedurales en los pasarruedas
     if(G.wheels&&wl.length!==4){ const W=G.wheels;
       spins.forEach((sp,i)=>{ const pv=sp.parent; if(!pv)return; pv.visible=true; sp.visible=true; pv.scale.setScalar(W.s);
@@ -1239,7 +1241,7 @@ const GLBS={
   tornado:{url:'assets/cars/torino.glb',len:4.5,yaw:Math.PI,paint:/380w/i,color:0xe8601a},
   '128':{url:'assets/cars/fiat128.glb',len:3.9,yaw:0,paint:/carbon/i,color:0x1f7a4a,tl:{x:.29,y:.5},wheels:{zf:1.28,zr:-1.12,x:.76,y:.28,s:.8}},
   taxi:{url:'assets/cars/r12.glb',len:4.3,yaw:0,tl:{x:.26,y:.52},paint:/vehicle/i,color:0x2a2a2e},
-  taunus:{url:'assets/cars/taunus.glb',len:4.7,yaw:0,tl:{x:.27,y:.54},paint:/PAINT/i,color:0x1d36e8}
+  taunus:{url:'assets/cars/taunus_tc.glb',len:4.5,yaw:0,lift:.18,tl:{x:.31,y:.43},paint:/^rivett_body$/i,color:0x1d36e8,chrome:/chrome|badge/i,mats:[[/plastic|void|masse/i,{color:0x101114,metalness:.1,roughness:.55}],[/^rivett_taillight/i,{color:0x7a0008,emissive:0x400004}],[/brakelight/i,{color:0x5a0006}],[/headlight/i,{color:0xfff4d8,emissive:0xffe9b0,ei:1.4}],[/signal|marker/i,{color:0xff9a1a,emissive:0x442000}],[/reverse/i,{color:0xd8d8d8}]],wheels:{zf:1.44,zr:-1.08,x:.72,y:.3,s:.83}}
 };
 function loadGLBs(){
   const L=new GLTFLoader(); const cache={};
