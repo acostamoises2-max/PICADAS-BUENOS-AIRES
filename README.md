@@ -21,7 +21,10 @@ Prototipo original de carreras ilegales y tuning, nocturno, ambientado en una av
 | ESPACIO | Freno de mano |
 | R | Reiniciar |
 | F2 | Captura PNG con HUD |
-| M | Minimapa (zoom / circuito completo) |
+| M | Mapa grande de la ruta (Del Viso → Dot Baires) |
+| C | Menú de clima y hora (día/tarde/noche/medianoche/amanecer, lluvia, reflejos) |
+| Arrastrar mouse (clic izq.) | Orbitar la cámara alrededor del auto (al soltar vuelve sola) |
+| B (mantener) o clic derecho (mantener) | Mirar hacia atrás (ver quién viene) |
 | V | Sonido on/off |
 
 ## Autos (6, modelados proceduralmente, sin marcas ni logos reales)
