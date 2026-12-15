@@ -67,3 +67,4 @@ Leyenda: ✅ hecho · 🔜 próximo · ⬜ pendiente
 - ✅ Taunus de Moe: ahora es un Ford Taunus TC coupé (guardabarros anchos, faros de rally, alerón), azul, con ruedas negras procedurales
 - ✅ Estilo gráfico ilustrado (atardecer rosa/naranja, tinta, sombras violetas) + preset ATARDECER; se apaga desde C o con ?estilo=0
 - ⬜ Estilo: autos con sombreado toon propio, palmeras/vegetación estilizada, personajes/peatones, afinar contornos (ruido en edificios lejanos)
+- ✅ Estilo VICE CITY (pastel, bruma, menos saturado) como default; TINTA queda como alternativa

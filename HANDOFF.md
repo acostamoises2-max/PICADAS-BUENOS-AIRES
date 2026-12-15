@@ -25,7 +25,7 @@ Documento de traspaso para retomar el proyecto en otra sesión sin releer el his
 | `paz` | Circuito General Paz |
 | `9dj` | Rectángulo original (9 de Julio) |
 
-Otros parámetros: `?hora=0-5&lluvia=0-3&estilo=0|1` (DÍA, TARDE, NOCHE, MEDIANOCHE, AMANECER, ATARDECER · sin lluvia…tormenta), `?pr=N` fija pixel ratio (si no, es adaptativo), `?sh=0` apaga sombras dinámicas.
+Otros parámetros: `?hora=0-5&lluvia=0-3&estilo=0|1|2` (DÍA, TARDE, NOCHE, MEDIANOCHE, AMANECER, ATARDECER · sin lluvia…tormenta), `?pr=N` fija pixel ratio (si no, es adaptativo), `?sh=0` apaga sombras dinámicas.
 
 ## Arquitectura de `index.html` (~1700 líneas)
 - **Pista**: arrays `Px/Pz/Tx/Tz/Rx/Rz/Kc` (muestras cada `DS`≈3 m). `frameAt(s,o)`, `atD(s,d,o)`, `idxAt`, `ribbon(...)`. Convención de autos: adelante = (sin h, cos h); modelo mira a +z; `R=(-Tz,Tx)` = derecha. Calzada del jugador `d∈[3,21]`.
@@ -34,7 +34,7 @@ Otros parámetros: `?hora=0-5&lluvia=0-3&estilo=0|1` (DÍA, TARDE, NOCHE, MEDIAN
 - **Autos** (`buildCar(S)`): 6 formas procedurales (fai, tornado, 128, gol, taxi, taunus). Si carga el GLB de `GLBS`, `useGLB` lo reemplaza: escala a `len`, rota con `yaw`, pinta materiales que matchean `paint`, y si hay nodos `wheel_0..3` los separa para girar/doblar. **Si el GLB no tiene ruedas** (`wheels:{zf,zr,x,y,s}`), reusa las ruedas procedurales colocadas en los pasarruedas.
 - **Cámara** (`updateCamera`): persecución + `LOOK{yaw,pitch,drag,back}` (orbitar con mouse y vista trasera). Expuesto como `window.__LOOK`.
 - **Clima**: `TIMES`, `RAINS`, `REFLS`, `WX`, `updateWeather(dt)`; cielo con shader + estrellas; asfalto mojado con reflexión planar (`addReflection`).
-- **Estilo ilustrado** (`stylePass`, activo por defecto; `?estilo=0` o menú C → ESTILO VISUAL lo apaga): pasada después de OutputPass con suavizado tipo pintura, contornos de tinta (Sobel sobre luminancia), posterizado suave, sombras violeta levantadas y luces durazno. Preset de hora **ATARDECER** (índice 5, default sin guardado) con nubes rosas en el shader del cielo (`uCloud`, `uCC`; campos `cl`/`cc` en `TIMES`). Referencia: cómic/ilustración atardecer tipo Miami-pop con sombras duras.
+- **Estilos** (`ESTILOS`/`ESTP`; `?estilo=0|1|2` o menú C → ESTILO VISUAL): 0 REALISTA, **1 VICE CITY (default)**: pastel, saturación .66, bruma rosada/lila que levanta negros, contornos casi nulos, bloom 60%; 2 TINTA: la versión anterior, saturada, con contornos. Implementados en `stylePass` (uniforms `uSat,uInk,uPost,uHaze,uHazeC`): pasada después de OutputPass con suavizado tipo pintura, contornos de tinta (Sobel sobre luminancia), posterizado suave, sombras violeta levantadas y luces durazno. Preset de hora **ATARDECER** (índice 5, default sin guardado) con nubes rosas en el shader del cielo (`uCloud`, `uCC`; campos `cl`/`cc` en `TIMES`). Referencia: cómic/ilustración atardecer tipo Miami-pop con sombras duras.
 - **Post**: EffectComposer (HalfFloat, MSAA 4) + UnrealBloom + OutputPass (ACES) + clamp anti-NaN.
 - **HUD/mapa**: posición, KM x/32,3, etiqueta de zona, minimapa circular (`mmBuild`), mapa grande (`drawBigMap`), km/h y barra de nitro.
 
