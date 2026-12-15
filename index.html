@@ -44,6 +44,17 @@ body.on #hud{opacity:1}
 #nfill{display:block;height:100%;width:100%;background:linear-gradient(90deg,#6a22ff,#c06bff,#fff);box-shadow:0 0 14px #b565ff}
 #nbar.on{box-shadow:0 0 26px #fff,0 0 14px var(--vi)}
 #nbar.on #nfill{filter:brightness(1.7)}
+#wxBtn{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:30;padding:5px 14px;border:1px solid rgba(24,240,255,.5);border-radius:4px;background:rgba(0,16,30,.6);color:#18f0ff;font-size:12px;letter-spacing:.2em;cursor:pointer;font-style:normal;opacity:.75}
+#wxBtn:hover{opacity:1}
+#wx{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:40;width:300px;padding:16px 18px 14px;background:rgba(8,3,22,.9);border:2px solid #18f0ff;border-radius:10px;box-shadow:0 0 30px rgba(24,240,255,.35);display:none;font-style:normal}
+#wx.open{display:block}
+#wx h3{font-size:16px;letter-spacing:.2em;color:#18f0ff;margin-bottom:10px;display:flex;justify-content:space-between}
+#wx h4{font-size:11px;letter-spacing:.22em;color:#ff6ae8;margin:12px 0 6px}
+#wx .row{display:flex;flex-wrap:wrap;gap:6px}
+#wx button{flex:1 1 auto;padding:7px 8px;font:700 12px inherit;font-family:inherit;letter-spacing:.08em;color:#c8d0ff;background:rgba(40,30,90,.55);border:1px solid rgba(140,150,255,.4);border-radius:4px;cursor:pointer;outline:none}
+#wx button:hover{border-color:#18f0ff}
+#wx button.on{background:#18f0ff;color:#06020f;border-color:#18f0ff;box-shadow:0 0 12px #18f0ff}
+#wx small{display:block;margin-top:12px;font-size:10px;letter-spacing:.14em;color:#8a92c8;text-align:center}
 #hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-size:13px;letter-spacing:.18em;color:#9aa4d6;opacity:.75;font-style:normal;white-space:nowrap}
 /* efectos */
 #speedfx{position:absolute;inset:0;opacity:0;transition:opacity .25s;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(150,210,255,0) 0 3deg,rgba(150,210,255,.22) 3.4deg 3.8deg);-webkit-mask-image:radial-gradient(circle at 50% 55%,transparent 52%,#000 95%);mask-image:radial-gradient(circle at 50% 55%,transparent 52%,#000 95%)}
@@ -85,6 +96,12 @@ body.on #title{opacity:0;pointer-events:none}
 </script>
 </head>
 <body>
+<div id="wxBtn">C · CLIMA Y HORA</div>
+<div id="wx"><h3><span>CLIMA Y HORA</span><span id="wxX" style="cursor:pointer">✕</span></h3>
+  <h4>HORA DEL DÍA</h4><div class="row" id="wxHora"></div>
+  <h4>LLUVIA</h4><div class="row" id="wxLluvia"></div>
+  <h4>REFLEJOS EN EL ASFALTO</h4><div class="row" id="wxRefl"></div>
+  <small>C ABRE / CIERRA · SE GUARDA SOLO</small></div>
 <div id="hud">
   <div id="tl">
     <div class="pos neon"><span id="pos">1</span><small>/4</small></div>
@@ -99,7 +116,7 @@ body.on #title{opacity:0;pointer-events:none}
     <div class="nlabel"><span>NITRO</span><b id="gear">1ª</b></div>
     <div id="nbar"><i id="nfill"></i></div>
   </div>
-  <div id="hint">W/S ACELERAR·FRENAR &nbsp; A/D DOBLAR &nbsp; SHIFT NITRO &nbsp; ESPACIO FRENO DE MANO &nbsp; R REINICIAR &nbsp; F2 CAPTURA &nbsp; M MAPA &nbsp; V SONIDO</div>
+  <div id="hint">W/S ACELERAR·FRENAR &nbsp; A/D DOBLAR &nbsp; SHIFT NITRO &nbsp; ESPACIO FRENO DE MANO &nbsp; R REINICIAR &nbsp; F2 CAPTURA &nbsp; M MAPA &nbsp; V SONIDO &nbsp; C CLIMA</div>
   <div id="speedfx"></div>
   <div id="count"></div>
   <div id="toast"></div>
@@ -206,15 +223,15 @@ composer.addPass(grade);
 
 /* ---- reflejos planares en superficies mojadas (render espejado a media resolucion) ---- */
 const reflRT = new THREE.WebGLRenderTarget(Math.max(2,Math.floor(innerWidth*PR*.5)),Math.max(2,Math.floor(innerHeight*PR*.5)),{type:THREE.HalfFloatType});
-const reflU = {uReflTex:{value:reflRT.texture},uTexMat:{value:new THREE.Matrix4()}};
+const reflU = {uReflTex:{value:reflRT.texture},uTexMat:{value:new THREE.Matrix4()},uWetG:{value:1}};
 const reflCam = new THREE.PerspectiveCamera();
 const reflHide = [];      // objetos que no deben verse en el reflejo (decals falsos, lluvia, la propia calzada)
 function addReflection(mat,strength){
   mat.customProgramCacheKey=()=>'refl';
   mat.onBeforeCompile=sh=>{
-    sh.uniforms.uReflTex=reflU.uReflTex; sh.uniforms.uTexMat=reflU.uTexMat; sh.uniforms.uRStr={value:strength};
+    sh.uniforms.uReflTex=reflU.uReflTex; sh.uniforms.uTexMat=reflU.uTexMat; sh.uniforms.uRStr={value:strength}; sh.uniforms.uWetG=reflU.uWetG;
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWPos;').replace('#include <project_vertex>','#include <project_vertex>\nvWPos=(modelMatrix*vec4(transformed,1.0)).xyz;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWPos;uniform sampler2D uReflTex;uniform mat4 uTexMat;uniform float uRStr;')
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWPos;uniform sampler2D uReflTex;uniform mat4 uTexMat;uniform float uRStr;uniform float uWetG;')
     .replace('#include <opaque_fragment>',`
       { vec3 Vw=normalize(cameraPosition-vWPos);
         float fres=.04+.96*pow(1.-clamp(Vw.y,0.,1.),4.);
@@ -227,7 +244,7 @@ function addReflection(mat,strength){
           for(int i=0;i<6;i++){float a=float(i)*1.0472;vec2 o=vec2(cos(a),sin(a))*br*(.55+.45*fract(float(i)*.618));acc+=texture2D(uReflTex,clamp(ruv+jit+o,.002,.998)).rgb;}
           acc/=7.;
           float wet=1.-smoothstep(.05,.55,roughnessFactor);
-          outgoingLight+=acc*fres*uRStr*(.1+.9*wet);
+          outgoingLight+=acc*fres*uRStr*uWetG*(.1+.9*wet);
         } }
       #include <opaque_fragment>`);
   };
@@ -494,6 +511,8 @@ const curbMat=new THREE.MeshStandardMaterial({color:0x6f6c78,roughness:.6,side:T
 const groundMat=new THREE.MeshStandardMaterial({color:0x0c0b12,roughness:.7,envMap:envTex,envMapIntensity:.35});
 const darkMetal=new THREE.MeshStandardMaterial({color:0x1d1f27,roughness:.5,metalness:.6,envMap:envTex,envMapIntensity:.6});
 const HOT=(r,g,b)=>new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b)});
+const streetMats=[]; const HOTS=(r,g,b)=>{const m=HOT(r,g,b); m.userData.base=m.color.clone(); streetMats.push(m); return m;};
+let poolMesh=null,streakMesh=null,shopMat=null;
 
 /* ===================== MUNDO ===================== */
 const dummy=new THREE.Object3D();
@@ -625,7 +644,7 @@ const medLamps=[];
   poles.forEach((p,i)=>{dummy.position.set(p.x,.16,p.z);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();poleM.setMatrixAt(i,dummy.matrix);});
   poleM.frustumCulled=false; poleM.castShadow=SHADOWS; scene.add(poleM);
   const armM=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.14,.14).translate(.5,0,0),darkMetal,lamps.length);
-  const headM=new THREE.InstancedMesh(new THREE.BoxGeometry(1.1,.14,.42),HOT(3.4,1.7,.45),lamps.length);
+  const headM=new THREE.InstancedMesh(new THREE.BoxGeometry(1.1,.14,.42),HOTS(3.4,1.7,.45),lamps.length);
   armM.frustumCulled=headM.frustumCulled=false;
   lamps.forEach((l,i)=>{
     const rot=Math.atan2(-l.dz,l.dx);
@@ -782,7 +801,7 @@ for(let i=0;i<(PANA||RUTA?0:PAZ?90:46);i++){
 for(const q of SEGS) if(q.k==='A'){ for(let i=0;i<9;i++){ const a=q.a0+rr(.1,1.45), r=RC+rr(48,120); const x=q.cx+Math.cos(a)*r, z=q.cz-Math.sin(a)*r; const w=3.2*ri(6,9),dep=3.2*ri(6,9),h=3.4*ri(10,28); addBuilding(ri(0,3),w,h,dep,x,z,a+Math.PI/2); } }
 bStyles.forEach(b=>{ if(b.geos.length) addChunked(b.geos,b.mat); });
 SIGNS.forEach((s,i)=>{ if(signGeos[i].length) addChunked(signGeos[i],s.mat); });
-if(shopGeos.length){ const sm=new THREE.MeshBasicMaterial({map:shopAtlas,vertexColors:true}); sm.color.setScalar(.85); addChunked(shopGeos,sm); }
+if(shopGeos.length){ const sm=new THREE.MeshBasicMaterial({map:shopAtlas,vertexColors:true}); sm.color.setScalar(.85); shopMat=sm; addChunked(shopGeos,sm); }
 
 // luces rojas de aviso en torres
 { const pts=[]; for(const b of bStyles) for(const g of b.geos){ g.computeBoundingBox(); const bb=g.boundingBox; if(bb.max.y>62) pts.push([(bb.min.x+bb.max.x)/2,bb.max.y+.6,(bb.min.z+bb.max.z)/2]); }
@@ -915,7 +934,7 @@ if(PAZ){
     const deck=new THREE.Mesh(new THREE.BoxGeometry(2*hw,1.2,13),conc); deck.position.y=6.8; g.add(deck);
     for(const sz of [-6.2,6.2]){ const pr=new THREE.Mesh(new THREE.BoxGeometry(2*hw,1,.35),conc); pr.position.set(0,7.9,sz); g.add(pr); }
     for(const dx of [0,-(D_ROAD+3),D_ROAD+3]){ const col=new THREE.Mesh(new THREE.BoxGeometry(2.2,6.4,5),conc); col.position.set(dx,3.2,0); g.add(col); }
-    for(const dx of [-hw*.5,hw*.5]){ const st=new THREE.Mesh(new THREE.BoxGeometry(.5,.14,10),HOT(1.7,.85,.22)); st.position.set(dx,6.1,0); g.add(st); }
+    for(const dx of [-hw*.5,hw*.5]){ const st=new THREE.Mesh(new THREE.BoxGeometry(.5,.14,10),HOTS(1.7,.85,.22)); st.position.set(dx,6.1,0); g.add(st); }
     scene.add(g);
     for(const dx of [-.5,.5]) POOLS.push({x:F1.x+F1.rx*(dx*(D_ROAD+D_MED)),z:F1.z+F1.rz*(dx*(D_ROAD+D_MED)),sx:16,sz:16,r:.3,g:.15,b:.04});
   }
@@ -937,8 +956,8 @@ const SG=RUTA?SGR:PANA?[['AUTOPISTA ACCESO NORTE','PILAR  ·  TIGRE'],['RAMAL TI
 }
 
 /* ---- decals finales ---- */
-makeDecals(T_RAD,POOLS,2);
-makeDecals(T_STREAK,STREAKS,2);
+poolMesh=makeDecals(T_RAD,POOLS,2);
+streakMesh=makeDecals(T_STREAK,STREAKS,2);
 
 /* ---- trafico en la calzada contraria (instanciado) ---- */
 const TRAF=[]; { const lanes=PAZ?[-6.5,-12,-17.5]:[-9.5,-14.5,-19.5]; for(let i=0;i<(PANA?0:RUTA?30:15);i++) TRAF.push({s:RUTA?S_FINISH+rr(200,1400):rnd()*L,d:lanes[i%3],v:rr(11,21),col:pick([0xc9ccd6,0x8a2a2a,0x2a4a8a,0x1d1d22,0xe0d8a0,0x3a6a4a,0x6a4a8a])}); }
@@ -966,12 +985,12 @@ function updateTraffic(dt){
 updateTraffic(0);
 
 /* ---- lluvia (shader, sin costo de CPU) ---- */
-const RAIN_N=6500;
+const RAIN_N=9000;
 const rain=(()=>{
   const g=new THREE.BufferGeometry(),pos=new Float32Array(RAIN_N*6),end=new Float32Array(RAIN_N*2);
   for(let i=0;i<RAIN_N;i++){const x=rnd(),y=rnd(),z=rnd();for(let j=0;j<2;j++){const o=(i*2+j)*3;pos[o]=x;pos[o+1]=y;pos[o+2]=z;end[i*2+j]=j;}}
   g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('aEnd',new THREE.BufferAttribute(end,1));
-  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uCam:{value:new THREE.Vector3()}},
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uCam:{value:new THREE.Vector3()},uA:{value:1}},
     vertexShader:`uniform float uTime;uniform vec3 uCam;attribute float aEnd;varying float vA;
       void main(){vec3 box=vec3(80.,46.,80.);vec3 p=position;
         float y=mod(p.y*box.y-uTime*(30.+p.x*10.),box.y);
@@ -980,7 +999,7 @@ const rain=(()=>{
         w.y+=aEnd*1.7;w.x+=aEnd*.2;
         vA=(1.-aEnd*.85)*smoothstep(0.,2.,y);
         gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-    fragmentShader:'varying float vA;void main(){gl_FragColor=vec4(vec3(.62,.72,1.)*.85,vA*.32);}'});
+    fragmentShader:'varying float vA;uniform float uA;void main(){gl_FragColor=vec4(vec3(.62,.72,1.)*.85,vA*.32*uA);}'});
   const l=new THREE.LineSegments(g,m); l.frustumCulled=false; l.renderOrder=5; scene.add(l); reflHide.push(l); return l;
 })();
 
@@ -1508,7 +1527,7 @@ function initAudio(){
     const mkNoise=()=>{const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;s.start();return s;};
     const rn=mkNoise(),rh=ctx.createBiquadFilter(); rh.type='highpass'; rh.frequency.value=1400; const rg=ctx.createGain(); rg.gain.value=.05; rn.connect(rh);rh.connect(rg);rg.connect(master);
     const sn=mkNoise(),sb=ctx.createBiquadFilter(); sb.type='bandpass'; sb.frequency.value=1700; sb.Q.value=1.4; const sg=ctx.createGain(); sg.gain.value=0; sn.connect(sb);sb.connect(sg);sg.connect(master);
-    Object.assign(AU,{o1,o2,lp,eg,sg});
+    Object.assign(AU,{o1,o2,lp,eg,sg,rg});
   }catch(e){AU.ctx=null;}
 }
 function updateAudio(){
@@ -1522,6 +1541,7 @@ function updateAudio(){
   AU.eg.gain.setTargetAtTime(AU.on?(.07+thr*.1+(player.nitroOn?.05:0)):0,t,.08);
   AU.sg.gain.setTargetAtTime(AU.on?clamp((player.slide-2.5)*.03,0,.16)*clamp(sp/20,0,1):0,t,.06);
   AU.master.gain.setTargetAtTime(AU.on?.55:0,t,.1);
+  if(AU.rg)AU.rg.gain.setTargetAtTime(WX.rainK*.05,t,.3);
 }
 
 /* ===================== CAPTURA F2 (PNG con HUD) ===================== */
@@ -1577,16 +1597,77 @@ addEventListener('keydown',e=>{
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','F2','Tab'].includes(e.code))e.preventDefault();
   keys[e.code]=true; if(e.repeat)return;
   if(!ready)return;
+  if(e.code==='KeyC'&&state==='title'){ toggleWx(); return; }
   if(state==='title'&&e.code==='KeyT'){ const u=new URL(location.href); u.searchParams.set('pista',RUTA?'pana':PANA?'paz':TRK==='paz'?'9dj':'ruta'); location.href=u.toString(); return; }
   if(state==='title'&&(e.code==='ArrowLeft'||e.code==='KeyA'||e.code==='ArrowRight'||e.code==='KeyD')){changeCar(e.code==='ArrowLeft'||e.code==='KeyA'?-1:1);return;}
   if(e.code==='Enter'&&state==='title')startGame();
   else if(e.code==='KeyR'&&state!=='title')beginCountdown();
   else if(e.code==='F2')wantShot=true;
   else if(e.code==='KeyM')mmFull=!mmFull;
+  else if(e.code==='KeyC')toggleWx();
   else if(e.code==='KeyV'){AU.on=!AU.on;toast(AU.on?'SONIDO ACTIVADO':'SONIDO SILENCIADO');}
 });
 addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
+
+
+/* ===================== CLIMA Y HORA ===================== */
+const hemiL=scene.children.find(o=>o.isHemisphereLight);
+const C3=h=>new THREE.Color(h);
+const TIMES=[
+  {n:'DÍA',      top:0x2f74c8,mid:0x78b4ec,hor:0xbcd8f0,fog:.0013,hs:0xcfe2ff,hg:0x6a655a,hi:1.3,sun:0xfff1d8,si:2.3,sp:[250,400,120],ex:.95,win:.05,lamp:.03,sign:.2,bloom:.12,env:.55,head:0},
+  {n:'TARDE',    top:0x27418a,mid:0xc87a58,hor:0xd49a78,fog:.0020,hs:0xffcfa8,hg:0x4a3a40,hi:.85,sun:0xff9a50,si:1.7,sp:[-300,90,-200],ex:.95,win:.3,lamp:.25,sign:.5,bloom:.25,env:.75,head:.25},
+  {n:'NOCHE',    top:0x04020c,mid:0x150c2a,hor:0x1c1233,fog:.0040,hs:0x7f8cff,hg:0x2a1a38,hi:.55,sun:0x8ea4ff,si:.35,sp:[-200,300,150],ex:.95,win:.95,lamp:1,sign:1,bloom:.55,env:1,head:1},
+  {n:'MEDIANOCHE',top:0x010104,mid:0x07040f,hor:0x0b0818,fog:.0046,hs:0x4a54a0,hg:0x120a1c,hi:.3,sun:0x6a7cd0,si:.2,sp:[-200,300,150],ex:1.0,win:.38,lamp:.85,sign:.8,bloom:.5,env:.7,head:1},
+  {n:'AMANECER', top:0x1b2a5e,mid:0x9a6a9c,hor:0xe09a88,fog:.0030,hs:0xffd0c0,hg:0x3a3040,hi:.75,sun:0xffb078,si:1.3,sp:[300,60,100],ex:.95,win:.2,lamp:.35,sign:.6,bloom:.3,env:.75,head:.35},
+];
+const RAINS=[{n:'SIN LLUVIA',c:0,a:1,w:.12,snd:0},{n:'LLOVIZNA',c:2500,a:.8,w:.55,snd:.45},{n:'LLUVIA',c:6500,a:1,w:1,snd:1},{n:'TORMENTA',c:9000,a:1.3,w:1.1,snd:1.5}];
+const REFLS=[{n:'APAGADOS',k:0},{n:'SUAVES',k:.5},{n:'PLENOS',k:1}];
+const WX={time:2,rain:2,refl:2,rainK:1};
+try{ const sv=JSON.parse(localStorage.getItem('picadas_wx')||'null'); if(sv){ WX.time=clamp(sv.time|0,0,TIMES.length-1); WX.rain=clamp(sv.rain|0,0,RAINS.length-1); WX.refl=clamp(sv.refl|0,0,REFLS.length-1); } }catch(e){}
+const _qp=new URLSearchParams(location.search); if(_qp.has('hora'))WX.time=clamp(+_qp.get('hora')|0,0,TIMES.length-1); if(_qp.has('lluvia'))WX.rain=clamp(+_qp.get('lluvia')|0,0,RAINS.length-1);
+const WC={top:new THREE.Color(),mid:new THREE.Color(),hor:new THREE.Color(),hs:new THREE.Color(),hg:new THREE.Color(),sun:new THREE.Color(),sp:new THREE.Vector3(),
+  fog:0,hi:0,si:0,ex:0,win:0,lamp:0,sign:0,bloom:0,env:0,head:0};
+let wxFirst=true;
+const envMats=new Set();
+function collectEnv(){ scene.traverse(o=>{ if(!o.isMesh&&!o.isInstancedMesh)return; const ms=Array.isArray(o.material)?o.material:[o.material]; for(const m of ms){ if(m&&m.isMeshStandardMaterial&&m.envMap){ if(m.userData.envBase===undefined)m.userData.envBase=m.envMapIntensity; envMats.add(m); } } }); }
+function updateWeather(dt){
+  const T=TIMES[WX.time], k=wxFirst?1:1-Math.exp(-dt*2.2); wxFirst=false;
+  const L=(a,b)=>a+(b-a)*k;
+  WC.top.lerp(C3(T.top),k); WC.mid.lerp(C3(T.mid),k); WC.hor.lerp(C3(T.hor),k); WC.hs.lerp(C3(T.hs),k); WC.hg.lerp(C3(T.hg),k); WC.sun.lerp(C3(T.sun),k);
+  WC.sp.set(L(WC.sp.x,T.sp[0]),L(WC.sp.y,T.sp[1]),L(WC.sp.z,T.sp[2]));
+  for(const q of ['fog','hi','si','ex','win','lamp','sign','bloom','env','head'])WC[q]=L(WC[q],T[q]);
+  const R=RAINS[WX.rain];
+  sky.material.uniforms.top.value.copy(WC.top); sky.material.uniforms.mid.value.copy(WC.mid); sky.material.uniforms.hor.value.copy(WC.hor);
+  scene.fog.color.copy(WC.hor); scene.fog.density=WC.fog*(1+.35*(R.w>1?1:R.w*.5));
+  hemiL.color.copy(WC.hs); hemiL.groundColor.copy(WC.hg); hemiL.intensity=WC.hi;
+  moon.color.copy(WC.sun); moon.intensity=WC.si; moon.position.copy(WC.sp);
+  renderer.toneMappingExposure=WC.ex; bloom.strength=WC.bloom;
+  for(const b of bStyles)b.mat.emissiveIntensity=.95*WC.win;
+  for(const sg of SIGNS)sg.mat.color.setScalar(1.7*WC.sign);
+  if(shopMat)shopMat.color.setScalar(.85*Math.max(.25,WC.sign));
+  for(const m of streetMats)m.color.copy(m.userData.base).multiplyScalar(Math.max(.12,WC.lamp));
+  if(poolMesh)poolMesh.material.opacity=WC.lamp; if(streakMesh)streakMesh.material.opacity=WC.lamp*(.35+.65*Math.min(1,R.w));
+  medLights.forEach(l=>l.intensity=420*WC.lamp);
+  for(const o of playerRig.children)if(o.isSpotLight)o.intensity=750*WC.head;
+  const wet=RAINS[WX.rain].w*REFLS[WX.refl].k; reflU.uWetG.value=wet;
+  { const wk=Math.min(1,R.w)*REFLS[WX.refl].k; roadMat.envMapIntensity=1.6*(.02+.98*wk*wk)*(.3+.7*WC.env); }
+  WX.rainK=R.snd;
+  rain.geometry.setDrawRange(0,R.c*2); rain.visible=R.c>0; rain.material.uniforms.uA.value=R.a;
+  if(envMats.size===0||frameN%120===0)collectEnv();
+  envMats.delete(roadMat);
+  for(const m of envMats)m.envMapIntensity=m.userData.envBase*(.35+.65*WC.env);
+}
+function saveWx(){ try{ localStorage.setItem('picadas_wx',JSON.stringify({time:WX.time,rain:WX.rain,refl:WX.refl})); }catch(e){} }
+function buildWxUI(){
+  const mk=(id,arr,key)=>{ const el=$(id); el.innerHTML=''; arr.forEach((o,i)=>{ const b=document.createElement('button'); b.textContent=o.n; b.className=WX[key]===i?'on':''; b.tabIndex=-1;
+    b.onmousedown=e=>e.preventDefault(); b.onclick=()=>{ WX[key]=i; saveWx(); buildWxUI(); }; el.appendChild(b); }); };
+  mk('wxHora',TIMES,'time'); mk('wxLluvia',RAINS,'rain'); mk('wxRefl',REFLS,'refl');
+}
+buildWxUI();
+function toggleWx(){ $('wx').classList.toggle('open'); }
+$('wxBtn').onmousedown=e=>e.preventDefault(); $('wxBtn').onclick=toggleWx; $('wxX').onclick=toggleWx;
+window.__wx=WX;
 
 /* ===================== BUCLE PRINCIPAL ===================== */
 let ready=false, last=performance.now(), frameN=0, fpsAcc=0, fpsN=0, goodRuns=0;
@@ -1620,6 +1701,7 @@ function frame(now){
   updateMedLights();
   updateCamera(dt);
   sky.position.copy(camera.position);
+  updateWeather(dt);
   rain.material.uniforms.uTime.value=time; rain.material.uniforms.uCam.value.copy(camera.position);
   if(window.__obRed)window.__obRed.visible=(Math.floor(time*1.2)%2===0);
   updateHUD(); if(frameN%2===0)drawMinimap(); updateAudio();
