@@ -37,8 +37,8 @@ Leyenda: ✅ hecho · 🔜 próximo · ⬜ pendiente
 - ✅ HDRI nocturno real para reflejos, normal map de asfalto real, edificios PBR con parapetos/azoteas, filtro anti-NaN del bloom
 - ⬜ Extender el tramo real (Panamericana completa hasta Tigre / Pilar), colectoras y calles transversales reales
 - ✅ Fachadas con texturas fotográficas CC0 (revoque, ladrillo) + normal maps, ventanas con marco/antepecho/cortinas y vidrio reflectante, balcones, aires acondicionados y retiros superiores
-- ⬜ Planta baja con locales/persianas reales, carteles de comercios con relieve, cableado aéreo
-- ⬜ Vegetación real (árboles GLB), carteles publicitarios reales de ruta, peajes
+- ✅ Planta baja con locales/persianas/toldos, cableado aéreo, árboles GLB reales, sombras dinámicas de los faros (`?sh=0` las apaga)
+- ⬜ Carteles publicitarios reales de ruta, peajes
 - ⬜ Sombras dinámicas + GTAO, volumétricos de faroles, gotas en lente
 - ⬜ Tráfico en la misma dirección en la Panamericana (hoy no hay tráfico en esta pista)
 - ⬜ Cargar más datos: Street View NO se puede usar (términos de Google); alternativa: Mapillary (CC-BY-SA, requiere token) como referencia
