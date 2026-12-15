@@ -987,7 +987,12 @@ poolMesh=makeDecals(T_RAD,POOLS,2);
 streakMesh=makeDecals(T_STREAK,STREAKS,2);
 
 /* ---- trafico en la calzada contraria (instanciado) ---- */
-const TRAF=[]; { const lanes=PAZ?[-6.5,-12,-17.5]:[-9.5,-14.5,-19.5]; for(let i=0;i<(PANA?0:RUTA?30:15);i++) TRAF.push({s:RUTA?S_FINISH+rr(200,1400):rnd()*L,d:lanes[i%3],v:rr(11,21),col:pick([0xc9ccd6,0x8a2a2a,0x2a4a8a,0x1d1d22,0xe0d8a0,0x3a6a4a,0x6a4a8a])}); }
+const TRAF=[]; { const lanes=PAZ?[-6.5,-12,-17.5]:[-9.5,-14.5,-19.5]; const TCOL=[0xc9ccd6,0x8a2a2a,0x2a4a8a,0x1d1d22,0xe0d8a0,0x3a6a4a,0x6a4a8a];
+  for(let i=0;i<(PANA?0:RUTA?30:15);i++) TRAF.push({s:RUTA?S_FINISH+rr(200,1400):rnd()*L,d:lanes[i%3],v:rr(11,21),dir:-1,col:pick(TCOL)});
+  // colectoras (solo RUTA): 2 carriles por lado; derecha = mismo sentido que vos (lento), izquierda = sentido contrario
+  if(RUTA){ const g1=D_ROAD+16; for(let i=0;i<36;i++){ const sd=i%2?1:-1, ln=g1+(i%4<2?2.75:8.25);
+    TRAF.push({s:S_FINISH+rr(-100,1500),d:sd*ln,v:rr(6,13),dir:sd,col:pick(i%7===0?[0xe8b800]:TCOL)}); } }
+}
 const trafBody=new THREE.InstancedMesh(new THREE.BoxGeometry(1.78,.72,4.5).translate(0,.62,0),new THREE.MeshStandardMaterial({roughness:.4,metalness:.5,envMap:envTex,envMapIntensity:.9}),TRAF.length);
 const trafCab=new THREE.InstancedMesh(new THREE.BoxGeometry(1.5,.55,2.3).translate(0,1.22,-.3),new THREE.MeshStandardMaterial({color:0x090b12,roughness:.1,metalness:.9,envMap:envTex}),TRAF.length);
 const trafHead=new THREE.InstancedMesh(new THREE.BoxGeometry(.4,.18,.08),HOT(3.2,3,2.4),TRAF.length*2);
@@ -998,8 +1003,8 @@ const _m1=new THREE.Matrix4(),_m2=new THREE.Matrix4(),_m3=new THREE.Matrix4(),_q
 const trafRef={s:0};
 function updateTraffic(dt){
   TRAF.forEach((t,i)=>{
-    t.s-=t.v*dt; if(RUTA){ if(t.s<trafRef.s-250)t.s=trafRef.s+rr(700,1300); else if(t.s>trafRef.s+1500)t.s=trafRef.s+rr(700,1300); } else if(t.s<0)t.s+=L; atD(t.s,t.d,F3);
-    const yaw=Math.atan2(-F3.tx,-F3.tz);
+    t.s+=t.dir*t.v*dt; if(RUTA){ if(t.s<trafRef.s-250)t.s=trafRef.s+rr(700,1300); else if(t.s>trafRef.s+1500)t.s=trafRef.s+rr(700,1300); } else if(t.s<0)t.s+=L; atD(t.s,t.d,F3);
+    const yaw=t.dir>0?Math.atan2(F3.tx,F3.tz):Math.atan2(-F3.tx,-F3.tz);
     _m1.compose(_v.set(F3.x,0,F3.z),_q.setFromAxisAngle(Y_AXIS,yaw),_one);
     trafBody.setMatrixAt(i,_m1);trafCab.setMatrixAt(i,_m1);
     for(let k=0;k<2;k++){const sx=k?.62:-.62;
@@ -1809,7 +1814,7 @@ ready=true; $('prompt').textContent='Presioná ENTER para correr';
 requestAnimationFrame(frame);
 
 /* ganchos de depuración / pruebas */
-window.__LOOK=LOOK; window.__picadas={cars,player,L,N,simulate,get state(){return state;},set autopilot(v){autopilot=v;},start:startGame,THREE,scene,camera,renderer,composer,
+window.__LOOK=LOOK; window.__picadas={TRAF,cars,player,L,N,simulate,get state(){return state;},set autopilot(v){autopilot=v;},start:startGame,THREE,scene,camera,renderer,composer,
   setPR(v){PR=v;applyResize();},get raceT(){return raceT;},get info(){return renderer.info;},cam,forceRace(){state='racing';raceT=0;},get PR(){return PR;},aiControl,keys,rankCars};
 </script>
 </body>

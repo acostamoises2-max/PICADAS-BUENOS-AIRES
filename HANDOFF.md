@@ -29,7 +29,7 @@ Otros parámetros: `?hora=0-4&lluvia=0-3` (DÍA, TARDE, NOCHE, MEDIANOCHE, AMANE
 
 ## Arquitectura de `index.html` (~1700 líneas)
 - **Pista**: arrays `Px/Pz/Tx/Tz/Rx/Rz/Kc` (muestras cada `DS`≈3 m). `frameAt(s,o)`, `atD(s,d,o)`, `idxAt`, `ribbon(...)`. Convención de autos: adelante = (sin h, cos h); modelo mira a +z; `R=(-Tz,Tx)` = derecha. Calzada del jugador `d∈[3,21]`.
-- **RUTA**: curva Catmull-Rom abierta, relleno recto de 400 m antes/después (`RD.pad`), `S_FINISH`, `RACE_LEN`, `urbanAt(s)` (suburbano→denso), `zoneAt(s)`. Escenografía por chunks de 500 m con visibilidad por frame (`updateRoute`), árboles con LOD (`tree.glb` ±260 m, `tree_lo.glb` hasta 800 m), tráfico opuesto reciclado alrededor del jugador.
+- **RUTA**: curva Catmull-Rom abierta, relleno recto de 400 m antes/después (`RD.pad`), `S_FINISH`, `RACE_LEN`, `urbanAt(s)` (suburbano→denso), `zoneAt(s)`. Escenografía por chunks de 500 m con visibilidad por frame (`updateRoute`), árboles con LOD (`tree.glb` ±260 m, `tree_lo.glb` hasta 800 m), tráfico opuesto en la calzada contraria y 36 autos en las colectoras (derecha: mismo sentido, lentos 6–13 m/s; izquierda: sentido contrario), reciclados alrededor del jugador; sin colisión.
 - **Sección de ruta (RUTA)**: calzada → banquina → pasto → colectora → vereda; sin muro lateral; guardrail.
 - **Autos** (`buildCar(S)`): 6 formas procedurales (fai, tornado, 128, gol, taxi, taunus). Si carga el GLB de `GLBS`, `useGLB` lo reemplaza: escala a `len`, rota con `yaw`, pinta materiales que matchean `paint`, y si hay nodos `wheel_0..3` los separa para girar/doblar. **Si el GLB no tiene ruedas** (`wheels:{zf,zr,x,y,s}`), reusa las ruedas procedurales colocadas en los pasarruedas.
 - **Cámara** (`updateCamera`): persecución + `LOOK{yaw,pitch,drag,back}` (orbitar con mouse y vista trasera). Expuesto como `window.__LOOK`.
@@ -61,7 +61,7 @@ Los scripts de `tools/` usan rutas absolutas del scratchpad de la sesión origin
 Ver `CREDITOS.md` (modelos CC-BY, HDRI/texturas Poly Haven CC0, datos © colaboradores de OpenStreetMap, ODbL). Sin marcas ni logos reales.
 
 ## Límites conocidos / backlog
-- Edificios procedurales (no huellas OSM); sin rampas/empalmes reales (Pacheco, Ramal Tigre, Gral. Paz); sin tráfico en colectoras ni en el mismo sentido.
+- Edificios procedurales (no huellas OSM); sin rampas/empalmes reales (Pacheco, Ramal Tigre, Gral. Paz); tráfico en colectoras solo decorativo (sin colisión, 36 autos, `TRAF` con `dir`), sin tráfico en el mismo sentido sobre la calzada principal.
 - Fiat 128: sin separar vidrios/neumáticos del chasis (todo verde); Taunus no es el coupé ancho; taxi sin techo amarillo ni calcos.
 - Longitud 32,4 km vs 31,7 km de Google (el eje sale de OSM, no de Google).
 - Artefacto publicado (`aa903653-3b43-4100-9e97-aa8127fa4e27`) está desactualizado y no carga GLB/ruta; la versión buena es la de GitHub Pages.

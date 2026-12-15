@@ -46,7 +46,7 @@ Leyenda: ✅ hecho · 🔜 próximo · ⬜ pendiente
 - ⬜ Edificios reales (huellas OSM) en toda la ruta, hoy son procedurales con densidad creciente hacia la ciudad
 - ⬜ Carteles publicitarios reales de ruta, peajes
 - ⬜ Sombras dinámicas + GTAO, volumétricos de faroles, gotas en lente
-- ⬜ Tráfico en la misma dirección en la Panamericana (hoy no hay tráfico en esta pista)
+- ✅ Tráfico en colectoras (ambos sentidos, decorativo) · ⬜ falta tráfico en el mismo sentido sobre la calzada principal
 - ⬜ Cargar más datos: Street View NO se puede usar (términos de Google); alternativa: Mapillary (CC-BY-SA, requiere token) como referencia
 
 ## Jugabilidad
@@ -63,3 +63,4 @@ Leyenda: ✅ hecho · 🔜 próximo · ⬜ pendiente
 - ✅ Cámara orbital con mouse y vista trasera (B / clic derecho)
 - ✅ Fiat 128: orientación y ruedas
 - ✅ Luces traseras / de freno también en los autos con modelo GLB (Falcon, Torino, 128, R12, Taunus)
+- ✅ Tráfico en las colectoras de la ruta (36 autos, algunos taxis amarillos)
