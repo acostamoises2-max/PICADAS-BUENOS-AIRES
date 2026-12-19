@@ -242,14 +242,14 @@ const grade = new ShaderPass({
     float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+uTime)*43758.5453);}
     void main(){
       vec2 c=vUv-.5; float r2=dot(c,c);
-      vec2 off=c*r2*.014;
+      vec2 off=c*r2*.0015;
       vec3 col=vec3(texture2D(tDiffuse,vUv+off).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-off).b);
       float l=dot(col,vec3(.299,.587,.114));
-      col=mix(vec3(l),col,1.14);
+      col=mix(vec3(l),col,1.025);
       col=mix(col*vec3(.95,.99,1.07),col*vec3(1.06,1.0,.92),smoothstep(.12,.7,l));
       col=(col-.5)*1.07+.5;
-      col*=1.-smoothstep(.2,.9,r2*2.3)*.6;
-      col+=(hash(vUv*vec2(1920.,1080.))-.5)*.04;
+      col*=1.-smoothstep(.2,.9,r2*2.3)*.21;
+      col+=(hash(vUv*vec2(1920.,1080.))-.5)*.009;
       gl_FragColor=vec4(max(col,0.),1.);}`
 });
 composer.addPass(stylePass);
@@ -348,13 +348,13 @@ const envTex = makeEnv();
 function roadTextures(){
   const W=512,H=600;
   const c=mkCanvas(W,H), g=c.getContext('2d'), r=mkCanvas(W,H), q=r.getContext('2d');
-  g.fillStyle='#1b1c22'; g.fillRect(0,0,W,H);
+  g.fillStyle='#484949'; g.fillRect(0,0,W,H);
   q.fillStyle='rgb(92,92,92)'; q.fillRect(0,0,W,H);
-  for(let i=0;i<16000;i++){const x=rnd()*W,y=rnd()*H,v=18+rnd()*34|0; g.fillStyle=`rgba(${v},${v},${v+5},${rnd()*.55})`; g.fillRect(x,y,1+rnd()*2,1+rnd()*2);}
+  for(let i=0;i<16000;i++){const x=rnd()*W,y=rnd()*H,v=51+rnd()*36|0; g.fillStyle=`rgba(${v},${v},${v+5},${rnd()*.55})`; g.fillRect(x,y,1+rnd()*2,1+rnd()*2);}
   // huellas de neumáticos (mas agua = menos rugosidad)
   const lanes=[51,153,256,358,461];
   for(const lx of lanes) for(const off of [-24,24]) for(let k=0;k<3;k++){
-    g.fillStyle='rgba(0,0,0,.09)'; g.fillRect(lx+off-14+k*4,0,28-k*8,H);
+    g.fillStyle='rgba(0,0,0,.045)'; g.fillRect(lx+off-14+k*4,0,28-k*8,H);
     q.fillStyle='rgba(0,0,0,.10)'; q.fillRect(lx+off-14+k*4,0,28-k*8,H);
   }
   // charcos
@@ -362,7 +362,7 @@ function roadTextures(){
     const x=rr(20,W-20), y=rr(0,H), rx=rr(14,52), ry=rr(40,170);
     for(const oy of [-H,0,H]){
       for(const [ctx,col] of [[g,'rgba(4,5,9,'],[q,'rgba(0,0,0,']]){
-        ctx.save(); ctx.translate(x,y+oy); ctx.scale(1,ry/rx);
+        ctx.save(); if(ctx===g)ctx.globalAlpha=.025; ctx.translate(x,y+oy); ctx.scale(1,ry/rx);
         const gr=ctx.createRadialGradient(0,0,0,0,0,rx); gr.addColorStop(0,col+'.92)'); gr.addColorStop(.7,col+'.78)'); gr.addColorStop(1,col+'0)');
         ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(0,0,rx,0,TAU); ctx.fill(); ctx.restore();
       }
@@ -370,9 +370,9 @@ function roadTextures(){
   }
   // lineas: borde izq (lado boulevard) amarillo doble, borde der blanco, carriles discontinuos
   const line=(x,y,w,h,col,rv)=>{g.fillStyle=col;g.fillRect(x,y,w,h);q.fillStyle=`rgb(${rv},${rv},${rv})`;q.fillRect(x,y,w,h);};
-  line(8,0,7,H,'rgba(255,205,60,.9)',130); line(22,0,7,H,'rgba(255,205,60,.9)',130);
-  line(497,0,7,H,'rgba(240,240,245,.9)',130);
-  for(const dx of [102,205,307,410]) for(let p=0;p<2;p++) line(dx-4,p*300+20,9,75,'rgba(240,240,245,.88)',130);
+  line(8,0,4,H,'rgba(255,205,60,.9)',130); line(17,0,4,H,'rgba(255,205,60,.9)',130);
+  line(502,0,4,H,'rgba(240,240,245,.9)',130);
+  for(const dx of [102,205,307,410]) for(let p=0;p<2;p++) line(dx-2,p*300+20,4,75,'rgba(240,240,245,.88)',130);
   // desgaste
   for(let i=0;i<5000;i++){g.fillStyle=`rgba(24,25,31,${rnd()*.7})`; g.fillRect(rnd()*W,rnd()*H,1+rnd()*3,1+rnd()*3);}
   return {map:mkTex(c,{repeat:true,aniso:MAXA}), rough:mkTex(r,{repeat:true,linear:true,aniso:MAXA})};
@@ -531,13 +531,42 @@ const zoneAt=s=>{ let z=RD.zones[0]; for(const q of RD.zones){ if(s-RD.pad>=q[0]
 const roadT=roadTextures();
 const roadMat=new THREE.MeshStandardMaterial({map:roadT.map,roughnessMap:roadT.rough,roughness:1,metalness:0,envMap:envTex,envMapIntensity:1.6});
 { const tl=new THREE.TextureLoader(); const aN=await tl.loadAsync('assets/tex/asphalt_nor.jpg').catch(()=>null);
-  if(aN){ aN.wrapS=aN.wrapT=THREE.RepeatWrapping; aN.repeat.set(8,L/Math.max(1,Math.round(L/24))/2.6); aN.anisotropy=MAXA; roadMat.normalMap=aN; roadMat.normalScale.set(.9,.9); } }
+  if(aN){ aN.wrapS=aN.wrapT=THREE.RepeatWrapping; aN.repeat.set(8,L/Math.max(1,Math.round(L/24))/2.6); aN.anisotropy=MAXA; roadMat.normalMap=aN; roadMat.normalScale.set(.28,.28); } }
 const sidewalkTex=(()=>{const c=mkCanvas(256,256),g=c.getContext('2d');g.fillStyle='#34333c';g.fillRect(0,0,256,256);
   for(let i=0;i<3000;i++){const v=40+rnd()*30|0;g.fillStyle=`rgba(${v},${v},${v+6},.5)`;g.fillRect(rnd()*256,rnd()*256,2,2);}
   g.strokeStyle='rgba(10,10,14,.9)';g.lineWidth=3;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,256);g.stroke();g.beginPath();g.moveTo(0,i*64);g.lineTo(256,i*64);g.stroke();}
   return mkTex(c,{repeat:true,aniso:MAXA});})();
 const walkMat=new THREE.MeshStandardMaterial({map:sidewalkTex,roughness:.5,metalness:0,envMap:envTex,envMapIntensity:.7});
-addReflection(roadMat,1.35); addReflection(walkMat,.45);
+addReflection(roadMat,1.05); addReflection(walkMat,.45);
+// El mapa base mantiene la demarcación. El detalle comparte escala y orientación con la normal.
+const aggregate=await new THREE.TextureLoader().loadAsync('assets/tex/asphalt_diff.jpg').catch(()=>null);
+const roadRain={value:0};
+if(aggregate){
+  aggregate.wrapS=aggregate.wrapT=THREE.RepeatWrapping;
+  aggregate.anisotropy=MAXA;
+  aggregate.colorSpace=THREE.SRGBColorSpace;
+}
+const baseRoadShader=roadMat.onBeforeCompile;
+roadMat.customProgramCacheKey=()=>aggregate?'pavement-detail':'pavement';
+roadMat.onBeforeCompile=sh=>{
+  baseRoadShader(sh);
+  sh.uniforms.roadRain=roadRain;
+  sh.fragmentShader='uniform float roadRain;\n'+sh.fragmentShader.replace('#include <roughnessmap_fragment>',`
+    #include <roughnessmap_fragment>
+    roughnessFactor=mix(.91,max(.105,roughnessFactor),roadRain);
+    diffuseColor.rgb*=1.-roadRain*(.24+.25*(1.-smoothstep(.1,.34,roughnessFactor)));
+  `);
+  if(!aggregate)return;
+  sh.uniforms.aggregate={value:aggregate};
+  sh.fragmentShader='uniform sampler2D aggregate;\n'+sh.fragmentShader.replace('#include <map_fragment>',`
+    #include <map_fragment>
+    vec2 detailUV=vMapUv*vec2(8.,9.23);
+    float paint=smoothstep(.15,.45,diffuseColor.r);
+    vec3 stone=texture2D(aggregate,detailUV).rgb;
+    float macroNoise=texture2D(aggregate,vMapUv*vec2(.8,.43)).g;
+    diffuseColor.rgb*=mix(clamp(.34+stone*9.+macroNoise*1.6,.45,1.85),vec3(1.),paint*.88);
+  `);
+};
 const medTex=(()=>{const c=mkCanvas(256,256),g=c.getContext('2d');g.fillStyle='#14281c';g.fillRect(0,0,256,256);
   for(let i=0;i<5000;i++){const v=rnd();g.fillStyle=`rgba(${20+v*30|0},${50+v*50|0},${28+v*20|0},.5)`;g.fillRect(rnd()*256,rnd()*256,2,3);} return mkTex(c,{repeat:true});})();
 const medMat=new THREE.MeshStandardMaterial({map:medTex,roughness:.9});
@@ -1273,7 +1302,7 @@ function buildCar(S){
       spins.forEach((sp,i)=>{ const pv=sp.parent; if(!pv)return; pv.visible=true; sp.visible=true; pv.scale.setScalar(W.s);
         pv.position.set((i%2?-1:1)*W.x, W.y, i<2?W.zf:W.zr); }); }
   };
-  return {root,body,pivots,spins,flames,tailMat,glowD,useGLB};
+  return {root,body,pivots,spins,flames,tailMat,glowD,beamMat,useGLB};
 }
 const modelCache={}; const getModel=S=>modelCache[S.id]||(modelCache[S.id]=buildCar(S));
 /* modelos reales (CC-BY, ver CREDITOS.md). Si no cargan, queda el auto procedural */
@@ -1348,7 +1377,7 @@ const SLOTS=[{skill:1,lane:15-LS_},{skill:.965,lane:11-LS_},{skill:.94,lane:19-L
 SLOTS.forEach((sl,i)=>cars.push(new Car(sl,i===0)));
 const player=cars[0];
 const GRID=[ [S_FINISH-18,10-LS_], [S_FINISH-8,10-LS_], [S_FINISH-8,18-LS_], [S_FINISH-18,18-LS_] ];   // jugador, y 3 rivales
-let sel=0;
+let sel=Math.max(0,SHAPES.findIndex(s=>s.id==='taunus'));
 function assignModels(){
   const n=SHAPES.length;
   cars.forEach(c=>{ if(c.model)scene.remove(c.model.root); });       // primero sacar todos (los modelos se comparten por cache)
@@ -1748,7 +1777,7 @@ const RAINS=[{n:'SIN LLUVIA',c:0,a:1,w:.12,snd:0},{n:'LLOVIZNA',c:2500,a:.8,w:.5
 const REFLS=[{n:'APAGADOS',k:0},{n:'SUAVES',k:.5},{n:'PLENOS',k:1}];
 const ESTILOS=[{n:'REALISTA'},{n:'VICE CITY'},{n:'TINTA'}];
 const ESTP=[null,{sat:.66,ink:.18,post:.1,haze:.24,bl:.6},{sat:1.3,ink:1,post:.4,haze:0,bl:1}];
-const WX={time:5,rain:0,refl:2,rainK:1,style:1};
+const WX={time:5,rain:0,refl:2,rainK:1,style:0};
 try{ const sv=JSON.parse(localStorage.getItem('picadas_wx')||'null'); if(sv){ WX.time=clamp(sv.time|0,0,TIMES.length-1); WX.rain=clamp(sv.rain|0,0,RAINS.length-1); WX.refl=clamp(sv.refl|0,0,REFLS.length-1); if(sv.style!=null)WX.style=clamp(sv.style|0,0,2); } }catch(e){}
 const _qp=new URLSearchParams(location.search); if(_qp.has('hora'))WX.time=clamp(+_qp.get('hora')|0,0,TIMES.length-1); if(_qp.has('lluvia'))WX.rain=clamp(+_qp.get('lluvia')|0,0,RAINS.length-1); if(_qp.has('estilo'))WX.style=clamp(+_qp.get('estilo')|0,0,2);
 const WC={top:new THREE.Color(),mid:new THREE.Color(),hor:new THREE.Color(),hs:new THREE.Color(),hg:new THREE.Color(),sun:new THREE.Color(),sp:new THREE.Vector3(),
@@ -1767,6 +1796,7 @@ function updateWeather(dt){
   scene.fog.color.copy(WC.hor); scene.fog.density=WC.fog*(1+.35*(R.w>1?1:R.w*.5));
   hemiL.color.copy(WC.hs); hemiL.groundColor.copy(WC.hg); hemiL.intensity=WC.hi;
   moon.color.copy(WC.sun); moon.intensity=WC.si; moon.position.copy(WC.sp);
+  for(const {model} of cars) if(model){ model.glowD.material.opacity=WX.style===0 ? .05+.24*WC.lamp:1; model.beamMat.opacity=WX.style===0?WC.head:1; }
   renderer.toneMappingExposure=WC.ex; bloom.strength=WC.bloom*(WX.style>0?ESTP[WX.style].bl:1);
   for(const b of bStyles)b.mat.emissiveIntensity=.95*WC.win;
   for(const sg of SIGNS)sg.mat.color.setScalar(1.7*WC.sign);
@@ -1775,6 +1805,8 @@ function updateWeather(dt){
   if(poolMesh)poolMesh.material.opacity=WC.lamp; if(streakMesh)streakMesh.material.opacity=WC.lamp*(.35+.65*Math.min(1,R.w));
   medLights.forEach(l=>l.intensity=420*WC.lamp);
   for(const o of playerRig.children)if(o.isSpotLight)o.intensity=750*WC.head;
+  roadRain.value=Math.min(1,R.w)*(R.c?1:0);
+  roadMat.normalScale.setScalar(.28-.16*roadRain.value);
   const wet=RAINS[WX.rain].w*REFLS[WX.refl].k; reflU.uWetG.value=wet;
   { const wk=Math.min(1,R.w)*REFLS[WX.refl].k; roadMat.envMapIntensity=1.6*(.02+.98*wk*wk)*(.3+.7*WC.env); }
   WX.rainK=R.snd;
